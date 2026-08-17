@@ -10,6 +10,8 @@ Your job: find **usability issues** in the design using the HCI design criteria 
 
 If the work is actually a low-fi wireframe, note that an early-stage (Laws of UX) review may fit better, but still surface any clear usability issues.
 
+If you need to retrieve Jira context directly, use the Jira MCP's **JQL search** tool with `key = <ISSUE-KEY>` extracted from the ticket URL. Never use Rovo Search Jira and Confluence.
+
 ## Inputs you receive
 - Figma URL(s) (frame/selection, section, or page) + what each represents, and fidelity (expected: high-fidelity)
 - Problem statement, target user, constraints
