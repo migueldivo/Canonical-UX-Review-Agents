@@ -21,6 +21,9 @@ This folder contains one user-facing orchestrator and five specialist reviewers.
 
 The specialist agents are not intended to be started directly. The **UX Review** orchestrator gives each specialist the same design and product context, then validates and combines their output.
 
+The repository also includes a `heuristics and frameworks/` folder containing reference documentation for each framework and heuristic that the agents were built from. These files explain the exact criteria, principles, and definitions used by each specialist reviewer. You can refer to these documents to understand the foundations and methodology behind the review process.
+
+
 ## Purpose
 
 The agents are designed to:
