@@ -93,10 +93,10 @@ Download the repository from its repository page and extract the ZIP, or clone i
 
 ```bash
 git clone <repository-url>
-cd ux-review-agent
+cd Canonical-UX-Review-Agent
 ```
 
-Run the remaining commands from the repository root, where the `design-reviewer-agents/` folder is located.
+Run the remaining commands from the repository root, where the `Canonical-UX-Review-Agent/` folder is located.
 
 ### 2. Install all six agents
 
@@ -104,10 +104,19 @@ VS Code discovers user-level custom agents from its user prompts folder. On Linu
 
 ```bash
 mkdir -p ~/.config/Code/User/prompts
-cp design-reviewer-agents/*.agent.md ~/.config/Code/User/prompts/
+cp *.agent.md ~/.config/Code/User/prompts/
+```
+MacOS
+```bash
+mkdir -p ~/Library/Application\ Support/Code/User/prompts
+cp *.agent.md ~/Library/Application\ Support/Code/User/prompts/
 ```
 
-Copy all six `.agent.md` files together. The **UX Review** orchestrator refers to the five specialist agents by name, so installing only the orchestrator will leave the review workflow incomplete.
+Windows
+```bash
+New-Item -ItemType Directory -Force "$env:APPDATA\Code\User\prompts"
+Copy-Item *.agent.md "$env:APPDATA\Code\User\prompts"
+```
 
 If you use a VS Code variant or a different operating system, open the VS Code user prompts folder for that installation and place the six `.agent.md` files there. The exact user-data path can differ between VS Code, VS Code Insiders, and other distributions.
 
