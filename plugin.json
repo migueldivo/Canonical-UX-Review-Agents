@@ -1,0 +1,15 @@
+{
+  "name": "canonical-ux-review",
+  "description": "First-pass UX review of Figma designs for the Canonical design team. Runs UAC, CRISP, Enterprise Pillars, early-stage (Laws of UX), and high-fidelity (usability heuristics) reviews and writes Markdown reports. Bundles the Figma and Atlassian MCP servers.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Miguel Divo",
+    "url": "https://github.com/migueldivo"
+  },
+  "homepage": "https://github.com/migueldivo/Canonical-UX-Review-Agents#readme",
+  "repository": "https://github.com/migueldivo/Canonical-UX-Review-Agents",
+  "keywords": ["ux", "design-review", "figma", "jira", "canonical"],
+  "category": "design",
+  "agents": "agents/",
+  "mcpServers": ".mcp.json"
+}

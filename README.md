@@ -6,20 +6,55 @@ The system supports both low-fidelity wireframes and high-fidelity mockups. It i
 
 > The agents support the design process; they do not replace design judgement, user research, accessibility testing, or a formal review with a designer.
 
-## What is in this folder?
+## Quick start
 
-This folder contains one user-facing orchestrator and five specialist reviewers.
+The agents ship as a **GitHub Copilot plugin** that bundles all six agents plus the Figma and Atlassian (Jira) MCP servers. You need VS Code with GitHub Copilot, signed in to GitHub.
+
+**1. Install the plugin.** Click **[Install in VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dmigueldivo%252FCanonical-UX-Review-Agents%26plugin%3Dcanonical-ux-review)** and confirm the prompts, or type these two lines (one at a time) into VS Code Copilot Chat:
+
+```text
+/plugin marketplace add migueldivo/Canonical-UX-Review-Agents
+/plugin install canonical-ux-review@canonical-ux-review-agents
+```
+
+**2. Let Copilot finish the setup.** Open a new Copilot Chat and paste this prompt. Copilot checks the install, signs you in to Figma and Jira, cleans up old copies, and tells you anything you still need to do:
+
+```text
+Set up the Canonical UX Review agents in VS Code for me. I'm a designer, so explain anything I need to do in plain language, one step at a time, and ask before changing or deleting anything. Setup details: https://github.com/migueldivo/Canonical-UX-Review-Agents#readme
+
+1. Plugin: check that the "canonical-ux-review" plugin is installed and the "UX Review" agent is available. If not, install plugin "canonical-ux-review@canonical-ux-review-agents" from the marketplace "migueldivo/Canonical-UX-Review-Agents". If you can't install it yourself, tell me exactly what to type or click, then wait for me.
+2. Old copies: look for older manually copied versions of these files: ux-review-orchestrator.agent.md, uac-reviewer.agent.md, crisp-reviewer.agent.md, enterprise-pillar-reviewer.agent.md, early-stage-reviewer.agent.md, high-fidelity-reviewer.agent.md. Check ~/.copilot/agents/ and the VS Code user prompts folder for my OS (Linux: ~/.config/Code/User/prompts, macOS: ~/Library/Application Support/Code/User/prompts, Windows: %APPDATA%\Code\User\prompts, plus the "Code - Insiders" equivalents). If you find any, offer to delete them so they don't override the plugin.
+3. Figma (required): confirm the plugin's "figma" MCP server is running and signed in by calling its whoami tool. If I need to sign in or allow access, tell me what to click and wait.
+4. Jira (optional): ask whether I want Jira tickets read automatically. If yes, confirm the plugin's "atlassian" MCP server is signed in by fetching my Atlassian user info. If I need to sign in, tell me what to click and wait.
+5. Duplicates: if I also have other Figma or Atlassian/Jira MCP servers configured under different names, list them and ask whether I want to keep them.
+6. Workspace: reviews are saved to a design-reviews/ folder inside the folder open in VS Code. If no folder is open, suggest I create one (for example "UX Reviews" in my home folder) and open it with File > Open Folder.
+7. Finish with a short checklist of what is ready and what still needs action, then explain how to start my first review with the "UX Review" agent.
+```
+
+**3. Run a review.** Pick **UX Review** in the Chat agent picker and paste your Figma link (and Jira link, if you have one). See [How to use it](#how-to-use-it).
+
+## What is in this repository?
+
+This repository is a Copilot plugin with one user-facing orchestrator and five specialist reviewers.
 
 | File | Agent | Responsibility |
 |------|-------|----------------|
-| [`ux-review-orchestrator.agent.md`](ux-review-orchestrator.agent.md) | **UX Review** | Collects context, lets you choose reviews, dispatches specialists, reconciles their findings, and writes the reports. **Run this agent.** |
-| [`uac-reviewer.agent.md`](uac-reviewer.agent.md) | UAC Reviewer | Checks the design against supplied User Acceptance Criteria (UACs). |
-| [`crisp-reviewer.agent.md`](crisp-reviewer.agent.md) | CRISP Reviewer | Reviews the work against Crafted, Responsive, Impactful, Systemic, and Principled. |
-| [`enterprise-pillar-reviewer.agent.md`](enterprise-pillar-reviewer.agent.md) | Enterprise Pillar Reviewer | Examines enterprise readiness, including security, scale, IAM, auditability, reliability, and support. |
-| [`early-stage-reviewer.agent.md`](early-stage-reviewer.agent.md) | Early-Stage Design Reviewer | Reviews low-fidelity structure, hierarchy, grouping, and flow using the Laws of UX. |
-| [`high-fidelity-reviewer.agent.md`](high-fidelity-reviewer.agent.md) | High-Fidelity Reviewer | Reviews mocked-up screens using HCI criteria and Nielsen's usability heuristics. |
+| [`agents/ux-review-orchestrator.agent.md`](agents/ux-review-orchestrator.agent.md) | **UX Review** | Collects context, lets you choose reviews, dispatches specialists, reconciles their findings, and writes the reports. **Run this agent.** |
+| [`agents/uac-reviewer.agent.md`](agents/uac-reviewer.agent.md) | UAC Reviewer | Checks the design against supplied User Acceptance Criteria (UACs). |
+| [`agents/crisp-reviewer.agent.md`](agents/crisp-reviewer.agent.md) | CRISP Reviewer | Reviews the work against Crafted, Responsive, Impactful, Systemic, and Principled. |
+| [`agents/enterprise-pillar-reviewer.agent.md`](agents/enterprise-pillar-reviewer.agent.md) | Enterprise Pillar Reviewer | Examines enterprise readiness, including security, scale, IAM, auditability, reliability, and support. |
+| [`agents/early-stage-reviewer.agent.md`](agents/early-stage-reviewer.agent.md) | Early-Stage Design Reviewer | Reviews low-fidelity structure, hierarchy, grouping, and flow using the Laws of UX. |
+| [`agents/high-fidelity-reviewer.agent.md`](agents/high-fidelity-reviewer.agent.md) | High-Fidelity Reviewer | Reviews mocked-up screens using HCI criteria and Nielsen's usability heuristics. |
 
-The specialist agents are not intended to be started directly. The **UX Review** orchestrator gives each specialist the same design and product context, then validates and combines their output.
+The specialist agents are hidden from the agent picker and are not intended to be started directly. The **UX Review** orchestrator gives each specialist the same design and product context, then validates and combines their output.
+
+Plugin packaging files:
+
+| File | Purpose |
+|------|---------|
+| [`plugin.json`](plugin.json) | Plugin manifest: name, version, and where the agents and MCP servers live. |
+| [`.mcp.json`](.mcp.json) | Bundled MCP servers: `figma` (`https://mcp.figma.com/mcp`) and `atlassian` (`https://mcp.atlassian.com/v2/mcp`). |
+| [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json) | Makes this repository installable as the `canonical-ux-review-agents` plugin marketplace. |
 
 The repository also includes a `heuristics and frameworks/` folder containing reference documentation for each framework and heuristic that the agents were built from. These files explain the exact criteria, principles, and definitions used by each specialist reviewer. You can refer to these documents to understand the foundations and methodology behind the review process.
 
@@ -71,12 +106,12 @@ Avoid treating it as final approval. The agents cannot replace user testing, res
 
 ## Prerequisites
 
-Before running a review, configure these MCP integrations in VS Code:
+- **VS Code with GitHub Copilot**, signed in to GitHub. Use the **Copilot** session target in Chat; the older **Local** target is deprecated and will be removed in February 2027.
+- **Figma access** to the files you want to review. The bundled **Figma MCP** is required for every review. It reads frames, sections, pages, layers, visible copy, components, properties, layout information, and available variables or tokens.
+- **Jira access** (optional). The bundled **Atlassian MCP** retrieves the problem statement, target users, constraints, and UACs when a Jira URL is supplied.
+- **A folder open in VS Code.** Reports are written to `design-reviews/` inside it.
 
-- **Figma MCP** is required for every review. It reads frames, sections, pages, layers, visible copy, components, properties, layout information, and available variables or tokens.
-- **Jira MCP** is optional. It retrieves the problem statement, target users, constraints, and UACs when a Jira URL is supplied.
-
-You will also need:
+For each review you will also need:
 
 - a Figma **design-view** URL for a frame, selection, section, or page;
 - the fidelity of the work: low fidelity or high fidelity;
@@ -85,59 +120,59 @@ You will also need:
 
 Well-named Figma sections, frames, and layers improve evidence locators and review quality. If a canvas is non-linear, state the intended traversal order.
 
-## How to set it up in VS Code
+## Setup details
 
-### 1. Download the repository
+The [Quick start](#quick-start) covers most people. This section explains what each step does and how to fix common problems.
 
-Download the repository from its repository page and extract the ZIP, or clone it with Git:
+### Install, update, and remove
 
-```bash
-git clone <repository-url>
-cd Canonical-UX-Review-Agent
-```
+| Task | In VS Code Copilot Chat | In the Copilot CLI |
+|------|-------------------------|--------------------|
+| Install | `/plugin marketplace add migueldivo/Canonical-UX-Review-Agents`, then `/plugin install canonical-ux-review@canonical-ux-review-agents` | `copilot plugin marketplace add migueldivo/Canonical-UX-Review-Agents`, then `copilot plugin install canonical-ux-review@canonical-ux-review-agents` |
+| Update | `/plugin marketplace update`, then `/plugin update canonical-ux-review` | `copilot plugin marketplace update`, then `copilot plugin update canonical-ux-review` |
+| Remove | `/plugin uninstall canonical-ux-review` | `copilot plugin uninstall canonical-ux-review` |
 
-Run the remaining commands from the repository root, where the `Canonical-UX-Review-Agent/` folder is located.
+You can also manage the plugin from **Chat: Open Customizations** > **Plugins**. VS Code automatically picks up plugins installed with the Copilot CLI. Manage the plugin from the same place you installed it, because `/plugin` commands and the Customizations editor keep separate plugin lists.
 
-### 2. Install all six agents
+### Sign in to Figma and Jira
 
-VS Code discovers user-level custom agents from its user prompts folder. On Linux, create that folder if necessary and copy every agent definition into it:
+The plugin adds two MCP servers, `figma` and `atlassian`. Each one asks you to sign in through your browser the first time it is used. The setup prompt in the [Quick start](#quick-start) triggers both sign-ins for you. To do it manually, open **Chat: Open Customizations** > **MCP Servers**, select the server, and choose **Authenticate**.
 
-```bash
-mkdir -p ~/.config/Code/User/prompts
-cp *.agent.md ~/.config/Code/User/prompts/
-```
-MacOS
-```bash
-mkdir -p ~/Library/Application\ Support/Code/User/prompts
-cp *.agent.md ~/Library/Application\ Support/Code/User/prompts/
-```
+### Verify the installation
 
-Windows
-```bash
-New-Item -ItemType Directory -Force "$env:APPDATA\Code\User\prompts"
-Copy-Item *.agent.md "$env:APPDATA\Code\User\prompts"
-```
+1. Open a new Copilot Chat.
+2. Open the agent picker and confirm that **UX Review** appears.
+3. Send `Check that you can reach Figma` to the **UX Review** agent.
 
-If you use a VS Code variant or a different operating system, open the VS Code user prompts folder for that installation and place the six `.agent.md` files there. The exact user-data path can differ between VS Code, VS Code Insiders, and other distributions.
+The five specialist reviewers are hidden from the picker. They run as subagents of **UX Review**.
 
-### 3. Configure the integrations
+### Upgrading from the old copy-based install
 
-Configure and authenticate the **Figma MCP** in VS Code. Configure the **Jira MCP** as well if you want the agent to retrieve ticket context and UACs automatically. See [Prerequisites](#prerequisites) for what each integration provides.
+Earlier versions of this README asked you to copy the `.agent.md` files into a VS Code `prompts` folder. Those copies target the deprecated Local harness. Copies in `~/.copilot/agents/` take precedence over the plugin and block its updates. After installing the plugin, delete the old copies from:
 
-### 4. Reload and verify the installation
+- `~/.copilot/agents/`
+- Linux: `~/.config/Code/User/prompts/`
+- macOS: `~/Library/Application Support/Code/User/prompts/`
+- Windows: `%APPDATA%\Code\User\prompts\`
 
-1. Reload the VS Code window after the initial installation so the new agents are discovered.
-2. Open VS Code Chat.
-3. Open the agent picker.
-4. Confirm that **UX Review** appears in the list.
+The setup prompt finds and offers to remove these for you. If you already configured Figma or Jira MCP servers under other names, you can remove them to avoid duplicate tools, or keep them. The agents work with either.
 
-The five specialist reviewers may also appear, but they are subagents and should not be selected directly. Start reviews through **UX Review**.
+### Troubleshooting
 
-To update an existing installation after pulling repository changes, run the copy command again. Changes to agents that VS Code has already discovered normally take effect immediately; reload the window if the picker does not reflect the update.
+| Problem | Fix |
+|---------|-----|
+| `/plugin` is not recognised, or the install link does nothing | Make sure Chat uses the **Copilot** session target and that `chat.plugins.enabled` is on. Your organisation's Copilot policy may block plugins. In that case, use [Install without the plugin](#install-without-the-plugin). |
+| **UX Review** is missing from the agent picker | Reload the window (**Developer: Reload Window**). Confirm the plugin is enabled in **Chat: Open Customizations** > **Plugins**. Remove old copies of the agents (see above). |
+| Figma or Jira calls fail | Authenticate the `figma` or `atlassian` server (see [Sign in to Figma and Jira](#sign-in-to-figma-and-jira)). Check that your account can open the file or ticket in the browser. |
+| Reports are not saved | Open a folder in VS Code (**File > Open Folder**) before starting a review. |
+
+### Install without the plugin
+
+If plugins are unavailable, copy the six files from [`agents/`](agents/) into `~/.copilot/agents/`. Then add the two servers from [`.mcp.json`](.mcp.json) to the `mcpServers` object in `~/.copilot/mcp-config.json`, merging rather than replacing existing entries. You can paste the setup prompt and ask Copilot to do this for you. With this method, you need to repeat the copy step yourself to get updates.
 
 ## How to use it
 
-1. In the VS Code Chat agent picker, select **UX Review**.
+1. Open the folder where you want reports saved, then select **UX Review** in the VS Code Chat agent picker.
 2. Ask for a review and provide any context you already have.
 3. Select one or more review types, or choose a full review.
 4. Provide a Jira ticket URL, or answer the agent's questions about the problem, target user, UACs, research, decisions, and constraints.
@@ -229,12 +264,19 @@ Existing reports are never overwritten. Repeated runs for the same design and da
 
 ## Maintaining the agents
 
-Treat the `.agent.md` files in this folder as the editable source of truth. Keep the orchestrator and all five specialists together because the orchestrator references the specialists by agent name.
+The `.agent.md` files in [`agents/`](agents/) are the editable source of truth. Keep the orchestrator and all five specialists together because the orchestrator references the specialists by agent name.
 
-After editing the agents, copy them to the VS Code user prompts folder:
+To test changes before publishing them, install your local clone as a marketplace instead of the GitHub one. The plugin then loads live from your working copy, and edits take effect in the next chat session:
 
 ```bash
-cp design-reviewer-agents/*.agent.md ~/.config/Code/User/prompts/
+copilot plugin marketplace add /path/to/Canonical-UX-Review-Agents
+copilot plugin install canonical-ux-review@canonical-ux-review-agents
 ```
 
-Edits to already-discovered agents take effect without reloading VS Code. A reload may be needed the first time the agents are added.
+Uninstall any other copy of the plugin first so the two don't clash.
+
+To publish a change:
+
+1. Bump `version` in both [`plugin.json`](plugin.json) and [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json).
+2. Merge to `main`.
+3. Tell users to update the plugin (see [Install, update, and remove](#install-update-and-remove)).
