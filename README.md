@@ -10,7 +10,7 @@ The system supports both low-fidelity wireframes and high-fidelity mockups. It i
 
 The agents ship as a **GitHub Copilot plugin** that bundles all six agents plus the Figma and Atlassian (Jira) MCP servers. You need VS Code with GitHub Copilot, signed in to GitHub.
 
-**1. Install the plugin.** Click **[Install in VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dmigueldivo%252FCanonical-UX-Review-Agents%26plugin%3Dcanonical-ux-review)** and confirm the prompts, or type these two lines (one at a time) into VS Code Copilot Chat:
+**1. Install the plugin.** Click **[Install in VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall&source=migueldivo%2FCanonical-UX-Review-Agents&plugin=canonical-ux-review&harness=copilot)** and confirm the prompts, or type these two lines (one at a time) into VS Code Copilot Chat:
 
 ```text
 /plugin marketplace add migueldivo/Canonical-UX-Review-Agents
