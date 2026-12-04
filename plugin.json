@@ -11,5 +11,6 @@
   "keywords": ["ux", "design-review", "figma", "jira", "canonical"],
   "category": "design",
   "agents": "agents/",
+  "skills": "skills/",
   "mcpServers": ".mcp.json"
 }

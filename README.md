@@ -8,30 +8,50 @@ The system supports both low-fidelity wireframes and high-fidelity mockups. It i
 
 ## Quick start
 
-The agents ship as a **GitHub Copilot plugin** that bundles all six agents plus the Figma and Atlassian (Jira) MCP servers. You need VS Code with GitHub Copilot, signed in to GitHub.
+The agents ship as a **GitHub Copilot plugin** that bundles all six agents, a setup assistant, and the Figma and Atlassian (Jira) MCP servers. You need VS Code with GitHub Copilot, signed in to GitHub.
 
-**1. Install the plugin.** Click **[Install in VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall&source=migueldivo%2FCanonical-UX-Review-Agents&plugin=canonical-ux-review&harness=copilot)** and confirm the prompts, or type these two lines (one at a time) into VS Code Copilot Chat:
+> **Used the old version?** If you previously copied or cloned these agents into VS Code, setup removes those old agent copies after asking you. This is recommended because VS Code is deprecating the old install method. **Your previous reviews are not deleted or changed**, and neither is your cloned copy of the repository. See [Upgrading from the old version](#upgrading-from-the-old-version).
+
+Choose one route:
+
+### Option A: Assisted setup (recommended)
+
+**1. Install the plugin.** Click **[Install in VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall&source=migueldivo%2FCanonical-UX-Review-Agents&plugin=canonical-ux-review&harness=copilot)** and confirm the prompts.
+
+**2. Run the setup assistant.** Open a new Copilot Chat, type this, and send it:
 
 ```text
-/plugin marketplace add migueldivo/Canonical-UX-Review-Agents
-/plugin install canonical-ux-review@canonical-ux-review-agents
+/canonical-ux-review:setup
 ```
 
-**2. Let Copilot finish the setup.** Open a new Copilot Chat and paste this prompt. Copilot checks the install, signs you in to Figma and Jira, cleans up old copies, and tells you anything you still need to do:
+Copilot walks you through the rest, one step at a time, and asks before changing anything. It will:
 
-```text
-Set up the Canonical UX Review agents in VS Code for me. I'm a designer, so explain anything I need to do in plain language, one step at a time, and ask before changing or deleting anything. Setup details: https://github.com/migueldivo/Canonical-UX-Review-Agents#readme
+- check that the plugin is installed;
+- find old copies of the agents and offer to remove them;
+- sign you in to Figma (required) and Jira (optional);
+- check for duplicate Figma or Jira connections;
+- make sure you have a folder open where reviews can be saved.
 
-1. Plugin: check that the "canonical-ux-review" plugin is installed and the "UX Review" agent is available. If not, install plugin "canonical-ux-review@canonical-ux-review-agents" from the marketplace "migueldivo/Canonical-UX-Review-Agents". If you can't install it yourself, tell me exactly what to type or click, then wait for me.
-2. Old copies: look for older manually copied versions of these files: ux-review-orchestrator.agent.md, uac-reviewer.agent.md, crisp-reviewer.agent.md, enterprise-pillar-reviewer.agent.md, early-stage-reviewer.agent.md, high-fidelity-reviewer.agent.md. Check ~/.copilot/agents/ and the VS Code user prompts folder for my OS (Linux: ~/.config/Code/User/prompts, macOS: ~/Library/Application Support/Code/User/prompts, Windows: %APPDATA%\Code\User\prompts, plus the "Code - Insiders" equivalents). If you find any, offer to delete them so they don't override the plugin.
-3. Figma (required): confirm the plugin's "figma" MCP server is running and signed in by calling its whoami tool. If I need to sign in or allow access, tell me what to click and wait.
-4. Jira (optional): ask whether I want Jira tickets read automatically. If yes, confirm the plugin's "atlassian" MCP server is signed in by fetching my Atlassian user info. If I need to sign in, tell me what to click and wait.
-5. Duplicates: if I also have other Figma or Atlassian/Jira MCP servers configured under different names, list them and ask whether I want to keep them.
-6. Workspace: reviews are saved to a design-reviews/ folder inside the folder open in VS Code. If no folder is open, suggest I create one (for example "UX Reviews" in my home folder) and open it with File > Open Folder.
-7. Finish with a short checklist of what is ready and what still needs action, then explain how to start my first review with the "UX Review" agent.
-```
+You can run it again at any time to check or repair your setup.
 
 **3. Run a review.** Pick **UX Review** in the Chat agent picker and paste your Figma link (and Jira link, if you have one). See [How to use it](#how-to-use-it).
+
+### Option B: Manual setup
+
+1. **Install the plugin.** Click **[Install in VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall&source=migueldivo%2FCanonical-UX-Review-Agents&plugin=canonical-ux-review&harness=copilot)**, or send these two messages in Copilot Chat, one at a time:
+
+   ```text
+   /plugin marketplace add migueldivo/Canonical-UX-Review-Agents
+   ```
+
+   ```text
+   /plugin install canonical-ux-review@canonical-ux-review-agents
+   ```
+
+2. **Remove old copies** if you used the old version. See [Upgrading from the old version](#upgrading-from-the-old-version).
+3. **Sign in to Figma and Jira.** See [Sign in to Figma and Jira](#sign-in-to-figma-and-jira).
+4. **Open a folder** for your reviews with **File > Open Folder**. Reports are saved to `design-reviews/` inside it.
+5. **Check it works.** See [Verify the installation](#verify-the-installation), then run a review as described in [How to use it](#how-to-use-it).
 
 ## What is in this repository?
 
@@ -52,7 +72,8 @@ Plugin packaging files:
 
 | File | Purpose |
 |------|---------|
-| [`plugin.json`](plugin.json) | Plugin manifest: name, version, and where the agents and MCP servers live. |
+| [`plugin.json`](plugin.json) | Plugin manifest: name, version, and where the agents, skills, and MCP servers live. |
+| [`skills/setup/SKILL.md`](skills/setup/SKILL.md) | The setup assistant, run with `/canonical-ux-review:setup`. Checks the install, removes old copies safely, and handles Figma and Jira sign-in. |
 | [`.mcp.json`](.mcp.json) | Bundled MCP servers: `figma` (`https://mcp.figma.com/mcp`) and `atlassian` (`https://mcp.atlassian.com/v2/mcp`). |
 | [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json) | Makes this repository installable as the `canonical-ux-review-agents` plugin marketplace. |
 
@@ -136,7 +157,7 @@ You can also manage the plugin from **Chat: Open Customizations** > **Plugins**.
 
 ### Sign in to Figma and Jira
 
-The plugin adds two MCP servers, `figma` and `atlassian`. Each one asks you to sign in through your browser the first time it is used. The setup prompt in the [Quick start](#quick-start) triggers both sign-ins for you. To do it manually, open **Chat: Open Customizations** > **MCP Servers**, select the server, and choose **Authenticate**.
+The plugin adds two MCP servers, `figma` and `atlassian`. Each one asks you to sign in through your browser the first time it is used. The `/canonical-ux-review:setup` assistant triggers both sign-ins for you. To do it manually, open **Chat: Open Customizations** > **MCP Servers**, select the server, and choose **Authenticate**.
 
 ### Verify the installation
 
@@ -146,29 +167,45 @@ The plugin adds two MCP servers, `figma` and `atlassian`. Each one asks you to s
 
 The five specialist reviewers are hidden from the picker. They run as subagents of **UX Review**.
 
-### Upgrading from the old copy-based install
+### Upgrading from the old version
 
-Earlier versions of this README asked you to copy the `.agent.md` files into a VS Code `prompts` folder. Those copies target the deprecated Local harness. Copies in `~/.copilot/agents/` take precedence over the plugin and block its updates. After installing the plugin, delete the old copies from:
+Earlier versions of this README asked you to clone or download this repository and copy the six `.agent.md` files into a VS Code `prompts` folder. That install method relies on VS Code's Local chat mode, which VS Code is deprecating and will remove in February 2027. Old copies can also hide or conflict with the plugin's agents, so removing them is recommended.
 
-- `~/.copilot/agents/`
-- Linux: `~/.config/Code/User/prompts/`
-- macOS: `~/Library/Application Support/Code/User/prompts/`
-- Windows: `%APPDATA%\Code\User\prompts\`
+**What setup removes**, after showing you the list and asking for permission:
 
-The setup prompt finds and offers to remove these for you. If you already configured Figma or Jira MCP servers under other names, you can remove them to avoid duplicate tools, or keep them. The agents work with either.
+- only these six files: `ux-review-orchestrator.agent.md`, `uac-reviewer.agent.md`, `crisp-reviewer.agent.md`, `enterprise-pillar-reviewer.agent.md`, `early-stage-reviewer.agent.md`, and `high-fidelity-reviewer.agent.md`;
+- only when the file's agent name also matches, so unrelated files with the same name are left alone;
+- only from these folders:
+  - `~/.copilot/agents/`
+  - Linux: `~/.config/Code/User/prompts/`
+  - macOS: `~/Library/Application Support/Code/User/prompts/`
+  - Windows: `%APPDATA%\Code\User\prompts\`
+  - the matching VS Code profile and VS Code Insiders folders.
+
+**What setup never touches:**
+
+- your previous reviews, in any `design-reviews/` folder;
+- your cloned or downloaded copy of this repository. It is no longer used, so you can keep it or delete it yourself. If you delete it, first move any `design-reviews/` folder inside it somewhere safe;
+- any other agents, prompts, or files;
+- anything at all if the plugin is not installed yet. This prevents setup from removing your only working copy.
+
+To remove old copies manually, delete those six files from the folders above, then run **Developer: Reload Window**.
+
+If you also configured Figma or Jira MCP servers yourself under other names, setup lists them and asks whether to remove them. It backs up the configuration file first. Duplicates are harmless, so keeping them is fine. Connections using `mcp.atlassian.com/v1/` stop working on 1 March 2027.
 
 ### Troubleshooting
 
 | Problem | Fix |
 |---------|-----|
 | `/plugin` is not recognised, or the install link does nothing | Make sure Chat uses the **Copilot** session target and that `chat.plugins.enabled` is on. Your organisation's Copilot policy may block plugins. In that case, use [Install without the plugin](#install-without-the-plugin). |
-| **UX Review** is missing from the agent picker | Reload the window (**Developer: Reload Window**). Confirm the plugin is enabled in **Chat: Open Customizations** > **Plugins**. Remove old copies of the agents (see above). |
+| `/canonical-ux-review:setup` does nothing or isn't listed | Open a new chat after installing. Check that Chat uses the **Copilot** session target. If it still doesn't appear, send `Run the canonical-ux-review setup skill` instead. |
+| **UX Review** is missing from the agent picker | Reload the window (**Developer: Reload Window**). Confirm the plugin is enabled in **Chat: Open Customizations** > **Plugins**. Remove old copies of the agents (see [Upgrading from the old version](#upgrading-from-the-old-version)). |
 | Figma or Jira calls fail | Authenticate the `figma` or `atlassian` server (see [Sign in to Figma and Jira](#sign-in-to-figma-and-jira)). Check that your account can open the file or ticket in the browser. |
 | Reports are not saved | Open a folder in VS Code (**File > Open Folder**) before starting a review. |
 
 ### Install without the plugin
 
-If plugins are unavailable, copy the six files from [`agents/`](agents/) into `~/.copilot/agents/`. Then add the two servers from [`.mcp.json`](.mcp.json) to the `mcpServers` object in `~/.copilot/mcp-config.json`, merging rather than replacing existing entries. You can paste the setup prompt and ask Copilot to do this for you. With this method, you need to repeat the copy step yourself to get updates.
+If plugins are unavailable, copy the six files from [`agents/`](agents/) into `~/.copilot/agents/`. Then add the two servers from [`.mcp.json`](.mcp.json) to the `mcpServers` object in `~/.copilot/mcp-config.json`, merging rather than replacing existing entries. The setup assistant only works with the plugin installed. With this method, you need to repeat the copy step yourself to get updates.
 
 ## How to use it
 
