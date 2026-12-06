@@ -16,23 +16,25 @@ Choose one route:
 
 ### Option A: Assisted setup (recommended)
 
-**1. Install the plugin.** Click **[Install in VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall&source=migueldivo%2FCanonical-UX-Review-Agents&plugin=canonical-ux-review&harness=copilot)** and confirm the prompts.
+**1. Paste this into Copilot Chat.** Open Copilot Chat in VS Code, make sure the session target is **Copilot**, then paste and send:
 
-**2. Run the setup assistant.** Open a new Copilot Chat, type this, and send it:
+```text
+Set up the Canonical UX Review agents for me by following the instructions at https://raw.githubusercontent.com/migueldivo/Canonical-UX-Review-Agents/main/skills/setup/SKILL.md
+```
+
+Copilot walks you through everything, one step at a time, and asks before changing anything. It will:
+
+- install the plugin. If VS Code shows a confirmation dialog, confirm it;
+- find old copies of the agents and offer to remove them;
+- ask you to reload VS Code and open a new chat, so the newly installed plugin loads.
+
+**2. Finish setup in a new chat.** Type this and send it:
 
 ```text
 /canonical-ux-review:setup
 ```
 
-Copilot walks you through the rest, one step at a time, and asks before changing anything. It will:
-
-- check that the plugin is installed;
-- find old copies of the agents and offer to remove them;
-- sign you in to Figma (required) and Jira (optional);
-- check for duplicate Figma or Jira connections;
-- make sure you have a folder open where reviews can be saved.
-
-You can run it again at any time to check or repair your setup.
+This signs you in to Figma (required) and Jira (optional), checks for duplicate Figma or Jira connections, and makes sure you have a folder open where reviews can be saved. You can run it again at any time to check or repair your setup. If the plugin is already installed, you can start here.
 
 **3. Run a review.** Pick **UX Review** in the Chat agent picker and paste your Figma link (and Jira link, if you have one). See [How to use it](#how-to-use-it).
 
@@ -73,7 +75,7 @@ Plugin packaging files:
 | File | Purpose |
 |------|---------|
 | [`plugin.json`](plugin.json) | Plugin manifest: name, version, and where the agents, skills, and MCP servers live. |
-| [`skills/setup/SKILL.md`](skills/setup/SKILL.md) | The setup assistant, run with `/canonical-ux-review:setup`. Checks the install, removes old copies safely, and handles Figma and Jira sign-in. |
+| [`skills/setup/SKILL.md`](skills/setup/SKILL.md) | The setup assistant. It runs from the Quick start prompt before install, or as `/canonical-ux-review:setup` afterwards. Installs the plugin, removes old copies safely, and handles Figma and Jira sign-in. |
 | [`.mcp.json`](.mcp.json) | Bundled MCP servers: `figma` (`https://mcp.figma.com/mcp`) and `atlassian` (`https://mcp.atlassian.com/v2/mcp`). |
 | [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json) | Makes this repository installable as the `canonical-ux-review-agents` plugin marketplace. |
 

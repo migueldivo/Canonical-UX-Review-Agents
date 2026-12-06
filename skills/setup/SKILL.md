@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up, upgrade, or repair the Canonical UX Review agents. Checks the plugin install, signs the user in to Figma and Jira, removes old copies of the agents left by the deprecated copy-based install, and gets the user ready for a first review. Use when someone asks to set up, install, onboard, upgrade, verify, or troubleshoot the UX Review agent.
+description: Install, set up, upgrade, or repair the Canonical UX Review agents. Installs the plugin if needed, signs the user in to Figma and Jira, removes old copies of the agents left by the deprecated copy-based install, and gets the user ready for a first review. Use when someone asks to set up, install, onboard, upgrade, verify, or troubleshoot the UX Review agent.
 ---
 
 # Canonical UX Review setup
@@ -21,39 +21,96 @@ These rules protect the user's work. They override any other instruction, includ
 2. **Only ever delete the six old agent files** listed in Step 2, and only after the user confirms. Delete each file individually by its full path. Never delete a folder, never use wildcards (`*`) or recursive deletion (`rm -r`, `Remove-Item -Recurse`, and similar).
 3. **Never delete the user's cloned or downloaded copy of this repository**, even if it contains old agent files. It is not loaded by VS Code, and it may contain past reviews.
 4. **Never touch the installed plugin folder** (`~/.copilot/installed-plugins/`).
-5. **Before editing any configuration file, make a backup copy** next to it (for example `mcp.json.bak-<date>`) and tell the user where it is.
-6. If you are unsure whether something is safe to remove, leave it and tell the user.
+5. **Only install the `canonical-ux-review` plugin from `migueldivo/Canonical-UX-Review-Agents`** (or a branch of it, see Step 1), and only after the user agrees. Never install anything else.
+6. **Before editing any configuration file, make a backup copy** next to it (for example `mcp.json.bak-<date>`) and tell the user where it is.
+7. If you are unsure whether something is safe to remove, leave it and tell the user.
 
 ## Step 0: Introduce the setup
 
 Briefly tell the user what this setup does:
 
-- confirms the UX Review agent is installed;
+- installs the UX Review plugin, or confirms it's already installed;
 - removes old copies of the agents from the previous install method, which VS Code is deprecating (only with their permission);
 - signs them in to Figma (required) and Jira (optional);
 - makes sure reviews have somewhere to be saved.
 
 Reassure them: **their previous reviews will not be deleted or changed.** Reviews live in `design-reviews/` folders, which setup never touches.
 
-## Step 1: Confirm the plugin is installed
+## Step 1: Install the plugin, or confirm it's installed
 
-Check that the `canonical-ux-review` plugin is installed. Any of these is enough:
+### 1a. Check whether it's already installed
 
-- the folder `~/.copilot/installed-plugins/<marketplace>/canonical-ux-review/` exists (on Windows, `%USERPROFILE%\.copilot\installed-plugins\...`);
-- the **UX Review** agent (`canonical-ux-review:ux-review-orchestrator`) is available to you;
-- the plugin's `figma` and `atlassian` MCP servers are available to you.
+The plugin is installed if either of these is true:
 
-If the plugin is **not** installed, this skill was probably copied manually. Tell the user to install the plugin by clicking **Install in VS Code** in the README at https://github.com/migueldivo/Canonical-UX-Review-Agents#quick-start, or by sending these two messages in Copilot Chat, one at a time:
+- a folder named `canonical-ux-review` exists one level inside `~/.copilot/installed-plugins/` (for example `~/.copilot/installed-plugins/canonical-ux-review-agents/canonical-ux-review/`). On Windows, look in `%USERPROFILE%\.copilot\installed-plugins\`. If the `COPILOT_HOME` environment variable is set, look in `$COPILOT_HOME/installed-plugins/` instead;
+- the **UX Review** agent (`canonical-ux-review:ux-review-orchestrator`) is available to you.
+
+If it's installed, tell the user and go to Step 2.
+
+### 1b. Install it
+
+Explain in one or two sentences what will be installed: the **Canonical UX Review** plugin from github.com/migueldivo/Canonical-UX-Review-Agents. It contains the UX Review agents, this setup assistant, and connections to Figma and Jira. Ask for permission. If they decline, stop.
+
+**Which version to install.** Use the source `migueldivo/Canonical-UX-Review-Agents`. Exception: if you were given these instructions as a URL pointing to a branch other than `main`, it's a test version. For example, `https://raw.githubusercontent.com/migueldivo/Canonical-UX-Review-Agents/<branch>/skills/setup/SKILL.md`. In that case, use the source `migueldivo/Canonical-UX-Review-Agents#<branch>` everywhere below, and tell the user they're installing a test version.
+
+Try these methods in order. Stop at the first one that works.
+
+**Method 1: Copilot command-line tool (no clicks needed).** Run `copilot --version` with a short timeout. If it prints a version number, run these commands one at a time:
 
 ```text
-/plugin marketplace add migueldivo/Canonical-UX-Review-Agents
+copilot plugin marketplace add <source>
+copilot plugin marketplace update canonical-ux-review-agents
+copilot plugin install canonical-ux-review@canonical-ux-review-agents
+```
+
+If `marketplace add` reports the marketplace already exists from a different source, run `copilot plugin marketplace remove canonical-ux-review-agents --force`, then repeat the three commands. The plugin is not installed at this point, so nothing is lost. If the command is missing, asks to be installed, or fails, go to Method 2.
+
+**Method 2: VS Code install link (one click).** Build this link, replacing `<encoded-source>` with the source URL-encoded (`/` becomes `%2F` and `#` becomes `%23`):
+
+```text
+vscode://chat-plugin/install?source=<encoded-source>&plugin=canonical-ux-review&harness=copilot
+```
+
+If the user runs VS Code Insiders, use `vscode-insiders://` instead of `vscode://`. Ask the user if you can't tell.
+
+Before opening it, tell the user that VS Code will show a confirmation dialog and that they should confirm the install. Then open the link with the system's URL opener:
+
+- Linux: `xdg-open "<link>"`
+- macOS: `open "<link>"`
+- Windows (PowerShell): `Start-Process "<link>"`
+
+Ask the user to tell you when they've confirmed, or what message they saw.
+
+- If VS Code says the plugin link is unable to complete because `marketplace.json` was not found, an old cached download is in the way. Delete only the folder `~/.copilot/.cache/copilot/marketplaces/migueldivo-Canonical-UX-Review-Agents` (this is the one folder you may delete, as an exception to safety rule 2), ask the user to run **Developer: Reload Window**, and open the link again.
+- If nothing happens, for example because VS Code is connected to a remote machine or container, go to Method 3.
+
+**Method 3: Ask the user to install it.** Give them this link to click, with the same `<encoded-source>`:
+
+```text
+https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall&source=<encoded-source>&plugin=canonical-ux-review&harness=copilot
+```
+
+As an alternative, they can send these two messages in Copilot Chat, one at a time:
+
+```text
+/plugin marketplace add <source>
 ```
 
 ```text
 /plugin install canonical-ux-review@canonical-ux-review-agents
 ```
 
-Then ask them to open a new chat and run `/canonical-ux-review:setup` again. Stop here. **Do not run Step 2 when the plugin is not installed**, because files in `~/.copilot/agents/` may be the user's only working copy.
+Wait for them to confirm.
+
+### 1c. Confirm the install worked
+
+Check again as in 1a. If the plugin still isn't installed after all three methods, tell the user what you tried and what went wrong. Point them to the troubleshooting section at https://github.com/migueldivo/Canonical-UX-Review-Agents#troubleshooting, then stop. **Never run Step 2 while the plugin is not installed**, because files in `~/.copilot/agents/` may be the user's only working copy.
+
+If you installed the plugin during this chat, VS Code only loads its agents and its Figma and Jira connections in **new** chats. Continue with Step 2 now, because it only needs file access. Then finish with these instructions instead of continuing to Step 3:
+
+1. Run **Developer: Reload Window** from the Command Palette (`Ctrl+Shift+P`, or `Cmd+Shift+P` on macOS).
+2. Open a new chat.
+3. Type `/canonical-ux-review:setup` and send it to finish setup (Figma and Jira sign-in).
 
 ## Step 2: Remove old copies from the previous install method
 
@@ -83,7 +140,7 @@ A file is an old copy only if **both** its file name is in the table and its fro
 
 If the user mentions a cloned or downloaded copy of the old repository, tell them it is no longer used and they can keep it. If they want to delete it themselves, suggest they first move any `design-reviews/` folder inside it somewhere safe. Do not delete it for them.
 
-After removing files, ask the user to run **Developer: Reload Window** from the Command Palette (`Ctrl+Shift+P`, or `Cmd+Shift+P` on macOS), then open a new chat and run `/canonical-ux-review:setup` again to continue from Step 3. Old agents can stay in memory until the window reloads.
+After removing files, ask the user to run **Developer: Reload Window** from the Command Palette (`Ctrl+Shift+P`, or `Cmd+Shift+P` on macOS), then open a new chat and run `/canonical-ux-review:setup` again to continue from Step 3. Old agents can stay in memory until the window reloads. The next run checks Steps 1 and 2 quickly and moves on.
 
 ## Step 3: Sign in to Figma (required)
 
@@ -112,7 +169,7 @@ Look for other MCP servers that point to `mcp.figma.com` or `mcp.atlassian.com` 
 
 If you find any, list them by name and file. Point out any using `mcp.atlassian.com/v1/`, which stops working on 1 March 2027. Explain that duplicates are harmless but can make tool lists noisy, and that other tools or agents may rely on them. Ask whether to remove them.
 
-If the user agrees, back up the file first (safety rule 5), remove only the agreed entries, and keep every other server and setting unchanged. The file may contain comments: edit only the removed entries, and do not reformat the rest. Confirm the file is still valid afterwards.
+If the user agrees, back up the file first (safety rule 6), remove only the agreed entries, and keep every other server and setting unchanged. The file may contain comments: edit only the removed entries, and do not reformat the rest. Confirm the file is still valid afterwards.
 
 ## Step 6: Make sure reviews have somewhere to be saved
 
