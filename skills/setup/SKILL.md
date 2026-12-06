@@ -140,32 +140,36 @@ If the user mentions a cloned or downloaded copy of the old repository, tell the
 
 ## Step 2b: Reload VS Code if needed
 
-A reload is needed if either of these is true:
+Ask for a reload if you installed the plugin during this chat, or removed old copies in Step 2. Otherwise, skip to Step 3.
 
-- you removed old copies in Step 2, because old agents can stay in memory until VS Code reloads;
-- you can't call a Figma `whoami` tool. This is common right after installing the plugin, before its Figma and Jira connections have loaded into this chat.
-
-If neither is true, skip to Step 3.
-
-Otherwise, ask the user to reload **once**, and explain that this chat stays open:
+Ask the user to reload **once**, and explain that this chat stays open:
 
 1. Open the Command Palette (`Ctrl+Shift+P`, or `Cmd+Shift+P` on macOS) and run **Developer: Reload Window**.
 2. After VS Code reloads, come back to this chat. If it isn't showing, reopen it from the chat history.
 3. Reply **done**.
 
-End your turn and wait. When they reply, check again for a Figma `whoami` tool.
-
-- If it's available now, continue with Step 3.
-- If it's still missing and you can start a new chat or session (for example with a `create_session` tool), start one in the same folder. Give it the title `UX Review setup` and the prompt `/canonical-ux-review:setup`. Give the user the link to open it, and explain that setup continues there and they don't need to type anything.
-- If neither works, use this only as a last resort: ask the user to open a new chat and send `/canonical-ux-review:setup`.
+End your turn and wait for their reply, then continue with Step 3. Do not wrap up or summarise at this point. Setup isn't finished until Step 7.
 
 ## Step 3: Sign in to Figma (required)
 
-Call the `figma` MCP server's `whoami` tool.
+**Important:** Figma and Jira tools only appear after the user signs in. A missing Figma `whoami` tool usually means "not signed in yet", not "not installed". Don't send the user to a new chat because of it.
 
-- If it returns the user's Figma account, confirm which account is connected and move on.
-- If it fails or asks for sign-in, tell the user to approve the sign-in prompt if one appears. If none appears, tell them to run **Chat: Open Customizations** from the Command Palette, select **MCP Servers**, select **figma**, and choose **Authenticate**. Wait for them, then try again.
-- If it still fails after sign-in, check whether the `figma` server is enabled in the same **MCP Servers** list. Their organisation may also need to allow the Figma MCP server.
+**If you can call a Figma `whoami` tool** (prefer the plugin's `figma` server), call it.
+
+- If it returns the user's Figma account, confirm which account is connected and move on to Step 4.
+- If it fails or asks for sign-in, use the sign-in steps below, then try again.
+
+**If you can't see a Figma `whoami` tool**, or a call fails, guide the user through signing in:
+
+1. If VS Code shows a sign-in or "allow" prompt for **figma**, select it and finish signing in in the browser.
+2. If no prompt appears, open the Command Palette, run **Chat: Open Customizations**, select **MCP Servers**, select **figma**, and choose **Authenticate** (or **Start**, then **Authenticate**).
+3. Reply **done** in this chat.
+
+End your turn and wait. When they reply, check again.
+
+- If `whoami` works now, confirm the account and move on.
+- If the tool is still missing after they signed in, check that the **figma** server and the `canonical-ux-review` plugin are enabled in **Chat: Open Customizations**. Their organisation may also need to allow the Figma MCP server.
+- Only if it's still missing after that: if you can start a new chat or session (for example with a `create_session` tool), start one in the same folder. Give it the title `UX Review setup` and the prompt `/canonical-ux-review:setup`, and give the user the link. Otherwise, as a last resort, ask them to open a new chat and send `/canonical-ux-review:setup`. Setup there skips the steps already done.
 
 ## Step 4: Sign in to Jira (optional)
 
@@ -173,7 +177,7 @@ Ask whether they want the agent to read Jira tickets automatically. Explain that
 
 If yes, call the `atlassian` MCP server's `atlassianUserInfo` tool, then `getAccessibleAtlassianResources` to list the sites they can reach.
 
-- Sign-in is handled the same way as Figma, using the **atlassian** server.
+- Sign-in works the same way as Figma, using the **atlassian** server. A missing tool usually means they need to sign in.
 - Confirm that the Atlassian site they use for work appears in the list.
 
 ## Step 5: Check for duplicate Figma and Jira servers (optional cleanup)
