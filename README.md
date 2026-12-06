@@ -198,6 +198,7 @@ If you also configured Figma or Jira MCP servers yourself under other names, set
 | Problem | Fix |
 |---------|-----|
 | `/plugin` is not recognised, or the install link does nothing | Make sure Chat uses the **Copilot** session target and that `chat.plugins.enabled` is on. Your organisation's Copilot policy may block plugins. In that case, use [Install without the plugin](#install-without-the-plugin). |
+| The install link says `Marketplace "canonical-ux-review-agents" already registered` | An earlier install left the plugin's marketplace registered, even if you uninstalled the plugin. Run the setup prompt from [Option A](#option-a-assisted-setup-recommended), which handles this. To fix it by hand, send `/plugin install canonical-ux-review@canonical-ux-review-agents` in Copilot Chat. |
 | `/canonical-ux-review:setup` does nothing or isn't listed | Open a new chat after installing. Check that Chat uses the **Copilot** session target. If it still doesn't appear, send `Run the canonical-ux-review setup skill` instead. |
 | **UX Review** is missing from the agent picker | Reload the window (**Developer: Reload Window**). Confirm the plugin is enabled in **Chat: Open Customizations** > **Plugins**. Remove old copies of the agents (see [Upgrading from the old version](#upgrading-from-the-old-version)). |
 | Figma or Jira calls fail | Authenticate the `figma` or `atlassian` server (see [Sign in to Figma and Jira](#sign-in-to-figma-and-jira)). Check that your account can open the file or ticket in the browser. |

@@ -47,13 +47,34 @@ The plugin is installed if either of these is true:
 - a folder named `canonical-ux-review` exists one level inside `~/.copilot/installed-plugins/` (for example `~/.copilot/installed-plugins/canonical-ux-review-agents/canonical-ux-review/`). On Windows, look in `%USERPROFILE%\.copilot\installed-plugins\`. If the `COPILOT_HOME` environment variable is set, look in `$COPILOT_HOME/installed-plugins/` instead;
 - the **UX Review** agent (`canonical-ux-review:ux-review-orchestrator`) is available to you.
 
-If it's installed, tell the user and go to Step 2.
+If it's installed, check which version it came from (see "Check for an earlier registration" in 1b) and compare it with the version you were asked to install (see "Which version to install" in 1b).
+
+- If they match, or you can't tell, tell the user it's installed and go to Step 2.
+- If they differ (for example a test branch is installed but you were given the `main` instructions), tell the user which version they have and which one these instructions are for. Ask whether to switch. If they agree:
+  - uninstall it with `copilot plugin uninstall canonical-ux-review` if the Copilot command-line tool works;
+  - otherwise, ask them to open **Chat: Open Customizations**, select **Plugins**, uninstall **canonical-ux-review**, and reply **done**.
+
+  Then continue with 1b. If they decline, go to Step 2.
 
 ### 1b. Install it
 
 Explain in one or two sentences what will be installed: the **Canonical UX Review** plugin from github.com/migueldivo/Canonical-UX-Review-Agents. It contains the UX Review agents, this setup assistant, and connections to Figma and Jira. Ask for permission. If they decline, stop.
 
 **Which version to install.** Use the source `migueldivo/Canonical-UX-Review-Agents`. Exception: if you were given these instructions as a URL pointing to a branch other than `main`, it's a test version. For example, `https://raw.githubusercontent.com/migueldivo/Canonical-UX-Review-Agents/<branch>/skills/setup/SKILL.md`. In that case, use the source `migueldivo/Canonical-UX-Review-Agents#<branch>` everywhere below, and tell the user they're installing a test version.
+
+**Check for an earlier registration.** Installing also registers a "marketplace" (the place the plugin is downloaded from) named `canonical-ux-review-agents`. Uninstalling the plugin does not remove it, so it may be left over from an earlier install. Read the Copilot settings file:
+
+- `~/.copilot/settings.json`, or `$COPILOT_HOME/settings.json` when `COPILOT_HOME` is set. On Windows, `%USERPROFILE%\.copilot\settings.json`.
+
+Look for `extraKnownMarketplaces` > `canonical-ux-review-agents` > `source`. It has a `repo` and, for test branches, a `ref`. No `ref` means `main`. Then:
+
+- **Not registered:** use the steps below as written.
+- **Registered with the same repo and branch as the source you chose:** it can be reused. In every method below, skip the `marketplace add` command or message. In install links, use `migueldivo%2FCanonical-UX-Review-Agents` as `<encoded-source>`, without the branch, even for a test branch. VS Code only recognises an existing registration by repo name, and adding it again fails with "already registered".
+- **Registered with a different repo or branch:** it's stale, and it must be removed first. The plugin isn't installed at this point, so nothing is lost.
+  - If the Copilot command-line tool works (see Method 1), run `copilot plugin marketplace remove canonical-ux-review-agents --force`.
+  - Otherwise, back up `settings.json` (safety rule 6). Remove only `extraKnownMarketplaces` > `canonical-ux-review-agents`, and `enabledPlugins` > `canonical-ux-review@canonical-ux-review-agents` if present, leaving everything else unchanged.
+  - In both cases, delete the folder `~/.copilot/.cache/copilot/marketplaces/migueldivo-Canonical-UX-Review-Agents` if it exists. It may hold a download of the wrong branch. This is the one folder you may delete, as an exception to safety rule 2.
+  - Then ask the user to run **Developer: Reload Window** and reply **done**, and use the steps below as written.
 
 Try these methods in order. Stop at the first one that works.
 
@@ -65,7 +86,7 @@ copilot plugin marketplace update canonical-ux-review-agents
 copilot plugin install canonical-ux-review@canonical-ux-review-agents
 ```
 
-If `marketplace add` reports the marketplace already exists from a different source, run `copilot plugin marketplace remove canonical-ux-review-agents --force`, then repeat the three commands. The plugin is not installed at this point, so nothing is lost. If the command is missing, asks to be installed, or fails, go to Method 2.
+If `marketplace add` still reports that the marketplace is already registered, skip it and run the other two commands. If the command is missing, asks to be installed, or fails, go to Method 2.
 
 **Method 2: VS Code install link (one click).** Build this link, replacing `<encoded-source>` with the source URL-encoded (`/` becomes `%2F` and `#` becomes `%23`):
 
@@ -83,7 +104,8 @@ Before opening it, tell the user that VS Code will show a confirmation dialog an
 
 Ask the user to tell you when they've confirmed, or what message they saw.
 
-- If VS Code says the plugin link is unable to complete because `marketplace.json` was not found, an old cached download is in the way. Delete only the folder `~/.copilot/.cache/copilot/marketplaces/migueldivo-Canonical-UX-Review-Agents` (this is the one folder you may delete, as an exception to safety rule 2), ask the user to run **Developer: Reload Window**, and open the link again.
+- If VS Code says the plugin link is unable to complete because `marketplace.json` was not found, an old cached download is in the way. Delete only the folder `~/.copilot/.cache/copilot/marketplaces/migueldivo-Canonical-UX-Review-Agents` (the exception to safety rule 2 described above), ask the user to run **Developer: Reload Window**, and open the link again.
+- If VS Code says the marketplace is `already registered`, repeat "Check for an earlier registration" above, then open the link again with the source it gives you.
 - If nothing happens, for example because VS Code is connected to a remote machine or container, go to Method 3.
 
 **Method 3: Ask the user to install it.** Give them this link to click, with the same `<encoded-source>`:
