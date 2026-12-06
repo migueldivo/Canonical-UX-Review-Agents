@@ -34,6 +34,8 @@ Briefly tell the user what this setup does:
 - signs them in to Figma (required) and Jira (optional);
 - makes sure reviews have somewhere to be saved.
 
+Everything happens in this chat. They may need to confirm an install dialog, sign in to Figma and Jira in their browser, and reload VS Code once.
+
 Reassure them: **their previous reviews will not be deleted or changed.** Reviews live in `design-reviews/` folders, which setup never touches.
 
 ## Step 1: Install the plugin, or confirm it's installed
@@ -106,11 +108,7 @@ Wait for them to confirm.
 
 Check again as in 1a. If the plugin still isn't installed after all three methods, tell the user what you tried and what went wrong. Point them to the troubleshooting section at https://github.com/migueldivo/Canonical-UX-Review-Agents#troubleshooting, then stop. **Never run Step 2 while the plugin is not installed**, because files in `~/.copilot/agents/` may be the user's only working copy.
 
-If you installed the plugin during this chat, VS Code only loads its agents and its Figma and Jira connections in **new** chats. Continue with Step 2 now, because it only needs file access. Then finish with these instructions instead of continuing to Step 3:
-
-1. Run **Developer: Reload Window** from the Command Palette (`Ctrl+Shift+P`, or `Cmd+Shift+P` on macOS).
-2. Open a new chat.
-3. Type `/canonical-ux-review:setup` and send it to finish setup (Figma and Jira sign-in).
+Once it's installed, tell the user, and say you'll carry on with the rest of setup in this chat. **The user must not need to open a new chat or type a setup command.** The whole setup happens in the chat where they pasted the setup request.
 
 ## Step 2: Remove old copies from the previous install method
 
@@ -140,7 +138,26 @@ A file is an old copy only if **both** its file name is in the table and its fro
 
 If the user mentions a cloned or downloaded copy of the old repository, tell them it is no longer used and they can keep it. If they want to delete it themselves, suggest they first move any `design-reviews/` folder inside it somewhere safe. Do not delete it for them.
 
-After removing files, ask the user to run **Developer: Reload Window** from the Command Palette (`Ctrl+Shift+P`, or `Cmd+Shift+P` on macOS), then open a new chat and run `/canonical-ux-review:setup` again to continue from Step 3. Old agents can stay in memory until the window reloads. The next run checks Steps 1 and 2 quickly and moves on.
+## Step 2b: Reload VS Code if needed
+
+A reload is needed if either of these is true:
+
+- you removed old copies in Step 2, because old agents can stay in memory until VS Code reloads;
+- you can't call a Figma `whoami` tool. This is common right after installing the plugin, before its Figma and Jira connections have loaded into this chat.
+
+If neither is true, skip to Step 3.
+
+Otherwise, ask the user to reload **once**, and explain that this chat stays open:
+
+1. Open the Command Palette (`Ctrl+Shift+P`, or `Cmd+Shift+P` on macOS) and run **Developer: Reload Window**.
+2. After VS Code reloads, come back to this chat. If it isn't showing, reopen it from the chat history.
+3. Reply **done**.
+
+End your turn and wait. When they reply, check again for a Figma `whoami` tool.
+
+- If it's available now, continue with Step 3.
+- If it's still missing and you can start a new chat or session (for example with a `create_session` tool), start one in the same folder. Give it the title `UX Review setup` and the prompt `/canonical-ux-review:setup`. Give the user the link to open it, and explain that setup continues there and they don't need to type anything.
+- If neither works, use this only as a last resort: ask the user to open a new chat and send `/canonical-ux-review:setup`.
 
 ## Step 3: Sign in to Figma (required)
 

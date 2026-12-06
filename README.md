@@ -22,21 +22,19 @@ Choose one route:
 Set up the Canonical UX Review agents for me by following the instructions at https://raw.githubusercontent.com/migueldivo/Canonical-UX-Review-Agents/main/skills/setup/SKILL.md
 ```
 
-Copilot walks you through everything, one step at a time, and asks before changing anything. It will:
+Copilot walks you through the whole setup in that one chat, one step at a time, and asks before changing anything. It will:
 
 - install the plugin. If VS Code shows a confirmation dialog, confirm it;
 - find old copies of the agents and offer to remove them;
-- ask you to reload VS Code and open a new chat, so the newly installed plugin loads.
+- sign you in to Figma (required) and Jira (optional) in your browser;
+- check for duplicate Figma or Jira connections;
+- make sure you have a folder open where reviews can be saved.
 
-**2. Finish setup in a new chat.** Type this and send it:
+It may ask you to reload VS Code once. The chat stays open, so just reply **done** when it asks you to.
 
-```text
-/canonical-ux-review:setup
-```
+**2. Run a review.** Pick **UX Review** in the Chat agent picker and paste your Figma link (and Jira link, if you have one). See [How to use it](#how-to-use-it).
 
-This signs you in to Figma (required) and Jira (optional), checks for duplicate Figma or Jira connections, and makes sure you have a folder open where reviews can be saved. You can run it again at any time to check or repair your setup. If the plugin is already installed, you can start here.
-
-**3. Run a review.** Pick **UX Review** in the Chat agent picker and paste your Figma link (and Jira link, if you have one). See [How to use it](#how-to-use-it).
+To check or repair your setup later, send `/canonical-ux-review:setup` in any chat.
 
 ### Option B: Manual setup
 
