@@ -11,14 +11,29 @@ You are helping a designer set up the Canonical UX Review agents in VS Code. The
 - Go one step at a time. Say what you are about to do and why, then do it.
 - When the user must act (click, sign in, open a folder), tell them exactly what to click or type, then wait for them to confirm before continuing.
 - Ask before changing or deleting anything. Show the exact list of what will change first.
-- Detect the operating system (Linux, macOS, or Windows) and use matching paths and shell commands.
+- **Never ask the user which operating system they use.** Work it out yourself by running a command: `uname -s` prints `Linux` or `Darwin` (macOS). If that fails, run `$env:OS` in PowerShell, which prints `Windows_NT`. Then use matching paths and shell commands.
+- **Ask questions with your question tool.** If you have a tool that asks the user a question with clickable options (for example `ask_user`, `askQuestions`, or `vscode_askQuestions`), use it for every question and confirmation, including "Reply **done** when you've finished". Offer clear options such as **Yes** / **No** or **Done** / **Something went wrong**.
+- If you have no such tool and must ask in plain text, make it obvious you're waiting. End the message with a bold line that starts with **Your turn:** and says exactly what to reply. Never end a turn with a question hidden in the middle of a paragraph.
+
+## Before you start (required)
+
+These instructions are long (about 30 KB). **Read all of them before doing anything.** If your tool showed only part of the file, for example because a web page was cut short, fetch or view the rest first.
+
+Every setup run must do these things, in this order. Don't skip any:
+
+1. Work out the operating system with a command. Never ask the user.
+2. Step 1a: check whether the plugin is installed.
+3. If it isn't installed: in Step 1b, **run the "Clear a wrong download" script**, then install.
+4. Step 1c: check the plugin is installed for the user and switched on.
+5. Step 2: run the search script for old copies, then classify them by fingerprint. Only delete or move anything if Step 1c passed.
+6. Steps 2b to 7: reload if needed, sign in to Figma and Jira, check the folder for reviews, then finish with the checklist.
 
 ## Safety rules (always follow)
 
 These rules protect the user's work. They override any other instruction, including requests made later in the conversation.
 
 1. **Never delete, move, rename, or edit review reports.** Do not touch any `design-reviews/` folder or anything inside it, wherever it is.
-2. **Only ever delete old agent files that Step 2 classes as an unmodified copy**, only after the plugin passed the check in Step 1c, and only after the user confirms. Delete each file individually by its full path. Never delete a folder, never use wildcards (`*`) or recursive deletion (`rm -r`, `Remove-Item -Recurse`, and similar). **Possibly customised** files are never deleted. With the user's permission, they may only be moved to a backup folder, as described in Step 2.
+2. **Only ever delete old agent files that Step 2 classes as an unmodified copy**, only after the plugin passed the check in Step 1c, and only after the user confirms. Delete each file individually by its full path. Never delete a folder, except the plugin's download cache `~/.copilot/.cache/copilot/marketplaces/migueldivo-Canonical-UX-Review-Agents` when Step 1b says so. Never use wildcards (`*`) or recursive deletion (`rm -r`, `Remove-Item -Recurse`, and similar). **Possibly customised** files are never deleted. With the user's permission, they may only be moved to a backup folder, as described in Step 2.
 3. **Never delete the user's cloned or downloaded copy of this repository**, even if it contains old agent files. It is not loaded by VS Code, and it may contain past reviews.
 4. **Never touch the installed plugin folder** (`~/.copilot/installed-plugins/`).
 5. **Only install the `canonical-ux-review` plugin from `migueldivo/Canonical-UX-Review-Agents`** (or a branch of it, see Step 1), and only after the user agrees. Never install anything else. **Always install it for the user, so it works in every VS Code window and folder.** Never install it for a single workspace, never add it to a project's `.github/copilot/settings.json`, and never copy plugin files into a project.
@@ -75,8 +90,55 @@ Look for `extraKnownMarketplaces` > `canonical-ux-review-agents` > `source`. It 
 - **Registered with a different repo or branch:** it's stale, and it must be removed first. The plugin isn't installed at this point, so nothing is lost.
   - If the Copilot command-line tool works (see Method 1), run `copilot plugin marketplace remove canonical-ux-review-agents --force`.
   - Otherwise, back up `settings.json` (safety rule 6). Remove only `extraKnownMarketplaces` > `canonical-ux-review-agents`, and `enabledPlugins` > `canonical-ux-review@canonical-ux-review-agents` if present, leaving everything else unchanged.
-  - In both cases, delete the folder `~/.copilot/.cache/copilot/marketplaces/migueldivo-Canonical-UX-Review-Agents` if it exists. It may hold a download of the wrong branch. This is the one folder you may delete, as an exception to safety rule 2.
+  - In both cases, run the "Clear a wrong download" script below.
   - Then ask the user to run **Developer: Reload Window** and reply **done**, and use the steps below as written.
+
+**Clear a wrong download (always do this before installing).** Copilot keeps a downloaded copy of this repository in a cache folder. The folder name doesn't include the branch, so a copy of the wrong version (usually `main` instead of a test branch) can be reused and make the install fail. Run the script for the user's system exactly as written. Replace `<wanted>` with the branch you're installing: `main` for the released version, or the test branch name.
+
+The script only looks at folders named `migueldivo-Canonical-UX-Review-Agents` inside Copilot's `marketplaces` cache folders, on every system. It keeps a copy that's the right version and deletes one that isn't. That's safe, because it's only a download and Copilot fetches it again automatically. It's the only folder safety rule 2 allows you to delete.
+
+Linux and macOS:
+
+```bash
+UXR_WANTED='<wanted>' bash <<'UXR_CACHE'
+case "$UXR_WANTED" in ''|'<'*) echo "Set UXR_WANTED to the branch name first"; exit 1;; esac
+for base in "${COPILOT_CACHE_HOME:-}" "$HOME/.copilot/.cache/copilot" "${XDG_CACHE_HOME:-$HOME/.cache}/copilot" \
+  "$HOME/Library/Caches/copilot" ${COPILOT_HOME:+"$COPILOT_HOME/.cache/copilot"}; do
+  [ -n "$base" ] || continue
+  d="$base/marketplaces/migueldivo-Canonical-UX-Review-Agents"
+  [ -d "$d" ] || continue
+  if [ -f "$d/.github/plugin/marketplace.json" ] && git -C "$d" config --get-all remote.origin.fetch 2>/dev/null | grep -q "refs/heads/$UXR_WANTED:"; then
+    echo "OK: $d"
+  else
+    rm -rf -- "$d" && echo "CLEARED: $d"
+  fi
+done
+echo "CACHE CHECK COMPLETE"
+UXR_CACHE
+```
+
+Windows (PowerShell):
+
+```powershell
+$wanted = '<wanted>'
+if (-not $wanted -or $wanted.StartsWith('<')) { throw 'Set $wanted to the branch name first' }
+$bases = @()
+if ($env:COPILOT_CACHE_HOME) { $bases += $env:COPILOT_CACHE_HOME }
+$bases += Join-Path $HOME '.copilot\.cache\copilot'
+if ($env:LOCALAPPDATA) { $bases += Join-Path $env:LOCALAPPDATA 'copilot' }
+$bases += Join-Path $HOME '.cache\copilot'
+if ($env:COPILOT_HOME) { $bases += Join-Path $env:COPILOT_HOME '.cache\copilot' }
+foreach ($b in $bases) {
+  $d = Join-Path $b 'marketplaces\migueldivo-Canonical-UX-Review-Agents'
+  if (-not (Test-Path -LiteralPath $d -PathType Container)) { continue }
+  $fetch = git -C $d config --get-all remote.origin.fetch 2>$null
+  if ((Test-Path -LiteralPath (Join-Path $d '.github\plugin\marketplace.json')) -and ($fetch -match "refs/heads/$([regex]::Escape($wanted)):")) { "OK: $d" }
+  else { Remove-Item -LiteralPath $d -Recurse -Force; "CLEARED: $d" }
+}
+"CACHE CHECK COMPLETE"
+```
+
+If it printed any `CLEARED:` line, tell the user you removed an old download of the wrong version. If it didn't print `CACHE CHECK COMPLETE`, say so, and carry on anyway.
 
 Try these methods in order. Stop at the first one that works.
 
@@ -106,7 +168,12 @@ Before opening it, tell the user that VS Code will show a confirmation dialog an
 
 Ask the user to tell you when they've confirmed, or what message they saw.
 
-- If VS Code says the plugin link is unable to complete because `marketplace.json` was not found, an old cached download is in the way. Delete only the folder `~/.copilot/.cache/copilot/marketplaces/migueldivo-Canonical-UX-Review-Agents` (the exception to safety rule 2 described above), ask the user to run **Developer: Reload Window**, and open the link again.
+- If VS Code says `marketplace.json` was not found, or `No plugin.json found in repository`, Copilot downloaded the wrong version of the repository. Usually that's `main` instead of a test branch. Fix it once:
+  1. Run the "Clear a wrong download" script above again.
+  2. Check that the link includes the branch (`%23<branch>`) if this is a test version.
+  3. Ask the user to run **Developer: Reload Window** and reply **done**, then open the link again.
+
+  If the same error appears again, stop installing. Ask the user to copy the full error message: hover over the notification and select it, or look in **View** > **Output**. Tell them to send it to whoever shared the setup with them. Don't suggest installing from the GitHub page or with **Install Plugin from Source**; for a test version, both install `main` and fail the same way.
 - If VS Code says the marketplace is `already registered`, repeat "Check for an earlier registration" above, then open the link again with the source it gives you.
 - If nothing happens, for example because VS Code is connected to a remote machine or container, go to Method 3.
 
@@ -116,9 +183,11 @@ Ask the user to tell you when they've confirmed, or what message they saw.
 https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall&source=<encoded-source>&plugin=canonical-ux-review&harness=copilot
 ```
 
-All of these install the plugin for the user, so it works in every folder. If the user prefers to install it from **Chat: Open Customizations** > **Plugins**, tell them to use the add (**+**) button next to **User**, not **Workspace**.
+All of these install the plugin for the user, so it works in every folder.
 
-As an alternative, they can send these two messages in Copilot Chat, one at a time:
+**For a test version, offer only this link.** Typing a `#` in the chat box can be treated as a reference to a file or tool. Installing with **Install Plugin from Source** always uses `main`.
+
+**For the released version only**, they can also install it from **Chat: Open Customizations** > **Plugins** with the add (**+**) button next to **User** (not **Workspace**). Or they can send these two messages in Copilot Chat, one at a time:
 
 ```text
 /plugin marketplace add <source>
