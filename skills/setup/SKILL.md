@@ -29,6 +29,8 @@ Every setup run must do these things, in this order. Don't skip any:
 6. Step 2: run the search script for old copies, then classify them by fingerprint. Only delete or move anything if Step 1c passed.
 7. Steps 2b to 7: reload if needed, sign in to Figma and Jira, check the folder for reviews, then finish with the checklist.
 
+If setup ends **before the plugin is installed**, for any reason (it failed, or the user stopped or cancelled), your last message must tell them to open a new chat and paste the same message they started with, quoted back to them. See "If setup stops before the plugin is installed" in Step 1c. Never suggest `/canonical-ux-review:setup` until the plugin is installed.
+
 ## Safety rules (always follow)
 
 These rules protect the user's work. They override any other instruction, including requests made later in the conversation.
