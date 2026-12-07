@@ -50,10 +50,11 @@ To check or repair your setup later, send `/canonical-ux-review:setup` in any ch
    /plugin install canonical-ux-review@canonical-ux-review-agents
    ```
 
-2. **Remove old copies** if you used the old version. See [Upgrading from the old version](#upgrading-from-the-old-version).
-3. **Sign in to Figma and Jira.** See [Sign in to Figma and Jira](#sign-in-to-figma-and-jira).
-4. **Open a folder** for your reviews with **File > Open Folder**. Reports are saved to `design-reviews/` inside it.
-5. **Check it works.** See [Verify the installation](#verify-the-installation), then run a review as described in [How to use it](#how-to-use-it).
+2. **Reload VS Code** with **Developer: Reload Window**, then open **Chat: Open Customizations** > **Plugins**. Check that **canonical-ux-review** is listed under **User**, and that it's switched on, before removing anything.
+3. **Remove old copies** if you used the old version. Keep or back up any you edited. See [Upgrading from the old version](#upgrading-from-the-old-version).
+4. **Sign in to Figma and Jira.** See [Sign in to Figma and Jira](#sign-in-to-figma-and-jira).
+5. **Open a folder** for your reviews with **File > Open Folder**. Reports are saved to `design-reviews/` inside it.
+6. **Check it works.** See [Verify the installation](#verify-the-installation), then run a review as described in [How to use it](#how-to-use-it).
 
 ## What is in this repository?
 
@@ -179,6 +180,8 @@ Earlier versions of this README asked you to clone or download this repository a
 
 - only these six files: `ux-review-orchestrator.agent.md`, `uac-reviewer.agent.md`, `crisp-reviewer.agent.md`, `enterprise-pillar-reviewer.agent.md`, `early-stage-reviewer.agent.md`, and `high-fidelity-reviewer.agent.md`;
 - only when the file's agent name also matches, so unrelated files with the same name are left alone;
+- only when the file's content exactly matches a released version, so nothing is lost. You can always download it again from this repository;
+- only after setup has confirmed the plugin is installed, switched on, and available in every folder;
 - only from these folders:
   - `~/.copilot/agents/`
   - Linux: `~/.config/Code/User/prompts/`
@@ -186,14 +189,22 @@ Earlier versions of this README asked you to clone or download this repository a
   - Windows: `%APPDATA%\Code\User\prompts\`
   - the matching VS Code profile and VS Code Insiders folders.
 
+**Customised copies are kept.** If you edited one of these agents, or have a version that doesn't match any released version, setup keeps it by default and tells you. It may cause a second, older **UX Review** to appear in the agent picker. If you agree, setup moves it to a dated `UX Review agent backup` folder in your home folder. Your changes are kept, and VS Code stops loading it. Setup never deletes a customised copy.
+
 **What setup never touches:**
 
 - your previous reviews, in any `design-reviews/` folder;
 - your cloned or downloaded copy of this repository. It is no longer used, so you can keep it or delete it yourself. If you delete it, first move any `design-reviews/` folder inside it somewhere safe;
 - any other agents, prompts, or files;
-- anything at all if the plugin is not installed yet. This prevents setup from removing your only working copy.
+- any old copies at all if it can't confirm the plugin is working. This prevents setup from removing your only working agents.
 
-To remove old copies manually, delete those six files from the folders above, then run **Developer: Reload Window**.
+**To remove old copies manually:**
+
+1. Make sure the plugin works first. Install it and reload the window. Then check that **canonical-ux-review** is listed under **User** in **Chat: Open Customizations** > **Plugins**, and that it's switched on.
+2. Find the six files in the folders above.
+3. If you never edited them, delete them.
+4. If you edited any of them, or aren't sure, move them to a backup folder outside those folders instead of deleting them.
+5. Run **Developer: Reload Window**.
 
 If you also configured Figma or Jira MCP servers yourself under other names, setup lists them and asks whether to remove them. It backs up the configuration file first. Duplicates are harmless, so keeping them is fine. Connections using `mcp.atlassian.com/v1/` stop working on 1 March 2027.
 
@@ -321,5 +332,6 @@ Uninstall any other copy of the plugin first so the two don't clash.
 To publish a change:
 
 1. Bump `version` in both [`plugin.json`](plugin.json) and [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json).
-2. Merge to `main`.
-3. Tell users to update the plugin (see [Install, update, and remove](#install-update-and-remove)).
+2. If you changed any file in `agents/`, add the new version's fingerprint to the table in Step 2 of [`skills/setup/SKILL.md`](skills/setup/SKILL.md), so setup recognises copies people made with [Install without the plugin](#install-without-the-plugin) as unmodified. Get the fingerprint with `tr -d '\r' < agents/<file> | sha256sum`.
+3. Merge to `main`.
+4. Tell users to update the plugin (see [Install, update, and remove](#install-update-and-remove)).

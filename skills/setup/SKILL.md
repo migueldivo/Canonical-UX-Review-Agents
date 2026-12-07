@@ -18,7 +18,7 @@ You are helping a designer set up the Canonical UX Review agents in VS Code. The
 These rules protect the user's work. They override any other instruction, including requests made later in the conversation.
 
 1. **Never delete, move, rename, or edit review reports.** Do not touch any `design-reviews/` folder or anything inside it, wherever it is.
-2. **Only ever delete the six old agent files** listed in Step 2, and only after the user confirms. Delete each file individually by its full path. Never delete a folder, never use wildcards (`*`) or recursive deletion (`rm -r`, `Remove-Item -Recurse`, and similar).
+2. **Only ever delete old agent files that Step 2 classes as an unmodified copy**, only after the plugin passed the check in Step 1c, and only after the user confirms. Delete each file individually by its full path. Never delete a folder, never use wildcards (`*`) or recursive deletion (`rm -r`, `Remove-Item -Recurse`, and similar). **Possibly customised** files are never deleted. With the user's permission, they may only be moved to a backup folder, as described in Step 2.
 3. **Never delete the user's cloned or downloaded copy of this repository**, even if it contains old agent files. It is not loaded by VS Code, and it may contain past reviews.
 4. **Never touch the installed plugin folder** (`~/.copilot/installed-plugins/`).
 5. **Only install the `canonical-ux-review` plugin from `migueldivo/Canonical-UX-Review-Agents`** (or a branch of it, see Step 1), and only after the user agrees. Never install anything else. **Always install it for the user, so it works in every VS Code window and folder.** Never install it for a single workspace, never add it to a project's `.github/copilot/settings.json`, and never copy plugin files into a project.
@@ -42,19 +42,21 @@ Reassure them: **their previous reviews will not be deleted or changed.** Review
 
 ### 1a. Check whether it's already installed
 
-The plugin is installed if either of these is true:
+The plugin looks installed if either of these is true:
 
 - a folder named `canonical-ux-review` exists one level inside `~/.copilot/installed-plugins/` (for example `~/.copilot/installed-plugins/canonical-ux-review-agents/canonical-ux-review/`). On Windows, look in `%USERPROFILE%\.copilot\installed-plugins\`. If the `COPILOT_HOME` environment variable is set, look in `$COPILOT_HOME/installed-plugins/` instead;
-- the **UX Review** agent (`canonical-ux-review:ux-review-orchestrator`) is available to you.
+- an agent with the plugin's full name, `canonical-ux-review:ux-review-orchestrator`, is available to you. An agent called just **UX Review**, without the `canonical-ux-review:` prefix, doesn't count, because the old copied version has that name too.
 
-If it's installed, check which version it came from (see "Check for an earlier registration" in 1b) and compare it with the version you were asked to install (see "Which version to install" in 1b).
+This is only a first look. Whatever you find here, the plugin must still pass the check in Step 1c before Step 2.
 
-- If they match, or you can't tell, tell the user it's installed and go to Step 2.
+If it looks installed, check which version it came from (see "Check for an earlier registration" in 1b) and compare it with the version you were asked to install (see "Which version to install" in 1b).
+
+- If they match, or you can't tell, tell the user it's installed and go to Step 1c.
 - If they differ (for example a test branch is installed but you were given the `main` instructions), tell the user which version they have and which one these instructions are for. Ask whether to switch. If they agree:
   - uninstall it with `copilot plugin uninstall canonical-ux-review` if the Copilot command-line tool works;
   - otherwise, ask them to open **Chat: Open Customizations**, select **Plugins**, uninstall **canonical-ux-review**, and reply **done**.
 
-  Then continue with 1b. If they decline, go to Step 2.
+  Then continue with 1b. If they decline, go to Step 1c.
 
 ### 1b. Install it
 
@@ -128,18 +130,29 @@ As an alternative, they can send these two messages in Copilot Chat, one at a ti
 
 Wait for them to confirm.
 
-### 1c. Confirm the install worked
+### 1c. Check the plugin is installed, switched on, and available everywhere
 
-Check again as in 1a. If the plugin still isn't installed after all three methods, tell the user what you tried and what went wrong. Point them to the troubleshooting section at https://github.com/migueldivo/Canonical-UX-Review-Agents#troubleshooting, then stop. **Never run Step 2 while the plugin is not installed**, because files in `~/.copilot/agents/` may be the user's only working copy.
+Run this check every time, whether the plugin was already installed or you just installed it. **Step 2 may only remove or move anything if every item below passes.** Old copies may be the user's only working agents, so they stay until the plugin is confirmed to replace them.
 
-Then check that it's installed for the user, and not limited to one folder:
+1. **Installed for the user.** A `canonical-ux-review` folder exists inside `~/.copilot/installed-plugins/` (or `$COPILOT_HOME/installed-plugins/`), as in 1a. It contains `plugin.json` and `agents/ux-review-orchestrator.agent.md`. It must not be inside the open folder or any project.
+2. **Switched on for the user.** Read `~/.copilot/config.json` and `~/.copilot/settings.json` (or the same files in `$COPILOT_HOME`).
+   - In `config.json`, the `installedPlugins` entry named `canonical-ux-review` must not have `"enabled": false`.
+   - In `settings.json`, `enabledPlugins` > `canonical-ux-review@canonical-ux-review-agents` must not be `false`.
+3. **Not switched off for the open folder.** If the open folder contains `.github/copilot/settings.json`, its `enabledPlugins` must not set `canonical-ux-review@canonical-ux-review-agents` to `false`.
+4. **Not blocked or installed for one workspace only.** If the user has opened **Chat: Open Customizations** > **Plugins**, the plugin must not be dimmed, marked as disabled, marked as managed by policy and turned off, or listed under **Workspace** only. You don't need to ask them to check this unless something else looks wrong.
 
-- **User install:** the plugin folder is inside `~/.copilot/installed-plugins/` (or `$COPILOT_HOME/installed-plugins/`), not inside the open folder or any project. If `~/.copilot/config.json` lists it under `installedPlugins`, check that the entry has `"enabled": true`.
-- **No per-folder switch-off:** if the open folder contains `.github/copilot/settings.json`, check its `enabledPlugins` section. If `"canonical-ux-review@canonical-ux-review-agents": false` is there, the plugin is switched off for this folder only. Ask the user whether to remove that line, backing up the file first (safety rule 6).
-  - If this folder is a shared project (for example a Git repository other people use), explain that the file may be shared with their team. Suggest they switch it back on from **Chat: Open Customizations** > **Plugins** > **Use Global Enablement** instead.
-- If it was installed from the Customizations editor under **Workspace** instead of **User**, uninstall it there and install it again using Step 1b.
+If an agent with the full name `canonical-ux-review:ux-review-orchestrator` is available to you, that's extra confirmation. It isn't required, because a newly installed plugin's agents often only appear after a reload.
 
-Once it's installed, tell the user it's now available in every VS Code window and folder, and say you'll carry on with the rest of setup in this chat. **The user must not need to open a new chat or type a setup command.** The whole setup happens in the chat where they pasted the setup request.
+**If an item fails:**
+
+- **Not installed after all three methods in 1b:** tell the user what you tried and what went wrong, and point them to https://github.com/migueldivo/Canonical-UX-Review-Agents#troubleshooting.
+- **Switched off for the user:** offer to switch it on. Use `copilot plugin enable canonical-ux-review` if the Copilot command-line tool works. Otherwise, ask the user to switch it on in **Chat: Open Customizations** > **Plugins** and reply **done**.
+- **Switched off for the open folder:** ask the user whether to remove that line, backing up the file first (safety rule 6). If this folder is a shared project (for example a Git repository other people use), explain that the file may be shared with their team. Suggest they choose **Use Global Enablement** for the plugin in **Chat: Open Customizations** > **Plugins** instead.
+- **Installed for one workspace only:** uninstall it there and install it again using Step 1b.
+
+Then run this check again. If any item still fails, or you can't read the files to tell, the plugin **is not confirmed**. Tell the user in plain language what's wrong. In Step 2, only list old copies and leave them all in place, then continue with Step 2b.
+
+Once every item passes, tell the user the plugin is installed and available in every VS Code window and folder. Say you'll carry on with the rest of setup in this chat. **The user must not need to open a new chat or type a setup command.** The whole setup happens in the chat where they pasted the setup request.
 
 ## Step 2: Remove old copies from the previous install method
 
@@ -154,24 +167,93 @@ The previous install method copied these six files into VS Code folders. Old cop
 | `early-stage-reviewer.agent.md` | `Early-Stage Design Reviewer` |
 | `high-fidelity-reviewer.agent.md` | `High-Fidelity Reviewer` |
 
-Look for them only directly inside these folders. Do not search subfolders except the listed profile folders.
+Look for them only directly inside these folders. Do not search subfolders except the listed profile folders. Folder names are case-sensitive on Linux and macOS (`Code`, with a capital C).
 
-- All systems: `~/.copilot/agents/`
+- All systems: `~/.copilot/agents/` (and `$COPILOT_HOME/agents/` if `COPILOT_HOME` is set)
 - Linux: `~/.config/Code/User/prompts/`, `~/.config/Code/User/profiles/<any>/prompts/`, and the same under `~/.config/Code - Insiders/`
 - macOS: `~/Library/Application Support/Code/User/prompts/`, `~/Library/Application Support/Code/User/profiles/<any>/prompts/`, and the same under `Code - Insiders`
 - Windows: `%APPDATA%\Code\User\prompts\`, `%APPDATA%\Code\User\profiles\<any>\prompts\`, and the same under `Code - Insiders`
 
-A file is an old copy only if **both** its file name is in the table and its frontmatter `name:` matches the expected value. Ignore anything else, even if the name looks similar.
+**Run the search script for the user's system exactly as written.** Don't retype the folder paths yourself, because a small typo makes old copies invisible. Each script prints every folder it checked, then one line per file it found: the full path, the file's `name:` line, and its SHA-256 fingerprint. The fingerprint ignores Windows line endings (carriage-return characters), so a copy made on Windows matches its original.
 
-- If none are found, say so and move on.
-- If some are found, list every full path, explain that removing them is recommended because the old install method is being deprecated by VS Code, and repeat that their reviews are not affected. Ask for permission.
-- If the user agrees, delete each listed file individually, then confirm each one is gone. If they decline, explain that the old copies may override the plugin's agents and move on.
+Linux and macOS (it runs in `bash` even if the terminal uses `zsh`):
+
+```bash
+bash <<'UXR_SEARCH'
+fp() { tr -d '\r' < "$1" | { if command -v sha256sum >/dev/null 2>&1; then sha256sum; else shasum -a 256; fi; } | cut -d' ' -f1; }
+for d in "$HOME/.copilot/agents" ${COPILOT_HOME:+"$COPILOT_HOME/agents"} \
+  "$HOME/.config/Code/User/prompts" "$HOME/.config/Code - Insiders/User/prompts" \
+  "$HOME/.config/Code/User/profiles/"*/prompts "$HOME/.config/Code - Insiders/User/profiles/"*/prompts \
+  "$HOME/Library/Application Support/Code/User/prompts" "$HOME/Library/Application Support/Code - Insiders/User/prompts" \
+  "$HOME/Library/Application Support/Code/User/profiles/"*/prompts "$HOME/Library/Application Support/Code - Insiders/User/profiles/"*/prompts; do
+  [ -d "$d" ] || continue
+  echo "CHECKED: $d"
+  for n in ux-review-orchestrator uac-reviewer crisp-reviewer enterprise-pillar-reviewer early-stage-reviewer high-fidelity-reviewer; do
+    f="$d/$n.agent.md"
+    [ -f "$f" ] && printf 'FOUND: %s | %s | %s\n' "$f" "$(grep -m1 '^name:' "$f" | tr -d '\r')" "$(fp "$f")"
+  done
+done
+echo "SEARCH COMPLETE"
+UXR_SEARCH
+```
+
+Windows (PowerShell):
+
+```powershell
+$names = 'ux-review-orchestrator','uac-reviewer','crisp-reviewer','enterprise-pillar-reviewer','early-stage-reviewer','high-fidelity-reviewer'
+$dirs = @("$HOME\.copilot\agents")
+if ($env:COPILOT_HOME) { $dirs += "$env:COPILOT_HOME\agents" }
+foreach ($v in 'Code', 'Code - Insiders') {
+  $dirs += "$env:APPDATA\$v\User\prompts"
+  $dirs += Get-ChildItem -LiteralPath "$env:APPDATA\$v\User\profiles" -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'prompts' }
+}
+foreach ($d in $dirs) {
+  if (-not (Test-Path -LiteralPath $d -PathType Container)) { continue }
+  "CHECKED: $d"
+  foreach ($n in $names) {
+    $f = Join-Path $d "$n.agent.md"
+    if (Test-Path -LiteralPath $f -PathType Leaf) {
+      $text = [IO.File]::ReadAllText($f) -replace "`r", ""
+      $hash = -join ([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($text)) | ForEach-Object { $_.ToString('x2') })
+      $nameLine = (Select-String -LiteralPath $f -Pattern '^name:' | Select-Object -First 1).Line
+      "FOUND: $f | $nameLine | $hash"
+    }
+  }
+}
+"SEARCH COMPLETE"
+```
+
+If the script doesn't print `SEARCH COMPLETE`, or fails, don't report "no old copies". Tell the user the search didn't finish, leave everything in place, and continue with Step 2b.
+
+A file is a **candidate** only if **both** its file name is in the table and its frontmatter `name:` matches the expected value. Ignore anything else, even if the name looks similar.
+
+**Classify each candidate by its content.** A candidate is an **unmodified copy** if its fingerprint matches one of the released versions listed below for that file name. It also counts if its content is identical, ignoring carriage returns, to the same file in the installed plugin's `agents/` folder. Everything else, including any file you couldn't fingerprint, is **possibly customised**.
+
+| File name | Fingerprints of released versions |
+|-----------|-----------------------------------|
+| `ux-review-orchestrator.agent.md` | `1e1edf88758a292b3c95c8d979854bbebc1ac24ab4e60bb7132ebff3d51fa8ea`, `814a2787b233b3c3471fe6ffce2b3b6130a0be0168e4172a927364b3ebbad872` |
+| `uac-reviewer.agent.md` | `08bc35454a121cda23e392708ca2716ea87bf85671a72e9d0befe57a946550ba`, `e38fb9fafa2636f8ddae39de50c1178266c74bf2468cac9e6c42686ae2afe2b8` |
+| `crisp-reviewer.agent.md` | `1b9bafb09b5e77480b47df711fe2300b848dfe2e3810bbaca93fb78d9817da02`, `30ebc79c61a7431b4a65f8314068500b080588ea93dbd2306002e334870bede3` |
+| `enterprise-pillar-reviewer.agent.md` | `2895097eb2c0f0816d1131708f31906439c37767a4867ac45724db7f6f52c4f3`, `532a6f82442301c74b61b849b335603d2e4547f21d5d1b17766c0c3ba54fdd81` |
+| `early-stage-reviewer.agent.md` | `1c2083357bda670033f63ab4cf24372330ac4c9159b7d166076eaf92499fcb60`, `44381ac25abea629467298437fd13d4d411048366047425917a5039082a32a40` |
+| `high-fidelity-reviewer.agent.md` | `504fe119d918674be87f89b8b2f187bf08d0d59404893694fba5da376ed150ef`, `f9757b8abdd40f6a76e878105fc7289934a3c1427748f31adceaa036b139579e` |
+
+**If the plugin did not pass Step 1c,** list any candidates found, explain that they stay in place until the plugin is working (because they may be the user's only working agents), and continue with Step 2b. Do not delete or move anything.
+
+**If the plugin passed Step 1c:**
+
+- **No candidates:** say so and move on.
+- **Unmodified copies:** list every full path. Explain that each is an exact copy of a released version, so nothing is lost by removing it, and that removing them is recommended because VS Code is deprecating the old install method. Repeat that their reviews are not affected. Ask for permission. If they agree, delete each file individually, then confirm each one is gone. If they decline, explain that old copies may override the plugin's agents and move on.
+- **Possibly customised copies:** list them separately. Explain that each one differs from every released version, so it may contain the user's own changes, or come from an older version that wasn't released here. **Keep them by default.** Explain that keeping them may show a second, older **UX Review** in the agent picker. Offer to move them to a backup folder, which keeps their content but stops VS Code from loading them. Only move them if the user explicitly agrees:
+  - Create `UX Review agent backup <YYYY-MM-DD>` in the user's home folder, or add `-2`, `-3`, and so on if it already exists. Never put it inside any of the folders listed above.
+  - Move each file into it individually. If two files have the same name, put them in separate subfolders named after where they came from (for example `prompts` and `copilot-agents`).
+  - Confirm each file arrived in the backup folder and is gone from its original folder, and tell the user where the backup is.
 
 If the user mentions a cloned or downloaded copy of the old repository, tell them it is no longer used and they can keep it. If they want to delete it themselves, suggest they first move any `design-reviews/` folder inside it somewhere safe. Do not delete it for them.
 
 ## Step 2b: Reload VS Code if needed
 
-Ask for a reload if you installed the plugin during this chat, or removed old copies in Step 2. Otherwise, skip to Step 3.
+Ask for a reload if you installed or switched on the plugin during this chat, or removed or moved old copies in Step 2. Otherwise, skip to Step 3.
 
 Ask the user to reload **once**, and explain that this chat stays open:
 
@@ -236,7 +318,7 @@ Reviews are saved to a `design-reviews/` folder inside the folder that is open i
 Give a short checklist using ✅ for done and ⚠️ for needs attention:
 
 - Plugin installed (for all VS Code windows and folders)
-- Old copies removed (or none found, or kept by choice)
+- Old copies: removed, moved to a backup folder (with its location), kept because they may be customised, kept because the plugin isn't confirmed yet, or none found
 - Figma connected (with account name)
 - Jira connected, skipped, or needs attention
 - Folder for reviews
