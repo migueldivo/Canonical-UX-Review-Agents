@@ -330,6 +330,16 @@ copilot plugin install canonical-ux-review@canonical-ux-review-agents
 
 Uninstall any other copy of the plugin first so the two don't clash.
 
+To let someone test a branch before it's merged, push the branch, then send them this prompt with `<branch>` replaced in **both** places:
+
+```text
+Set up the Canonical UX Review agents for me by following the instructions at https://raw.githubusercontent.com/migueldivo/Canonical-UX-Review-Agents/<branch>/skills/setup/SKILL.md
+
+This is a test version: install it from the <branch> branch, not main.
+```
+
+Don't send testers the **Install in VS Code** button or the Option B steps. Those install `main`, which doesn't have the branch's changes. If `main` doesn't have the plugin yet, they fail with `marketplace.json` not found. Once you merge, testers who paste the released prompt from the [Quick start](#quick-start) are offered a switch to the released version.
+
 To publish a change:
 
 1. Bump `version` in both [`plugin.json`](plugin.json) and [`.github/plugin/marketplace.json`](.github/plugin/marketplace.json).

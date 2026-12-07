@@ -21,12 +21,13 @@ These instructions are long (about 30 KB). **Read all of them before doing anyth
 
 Every setup run must do these things, in this order. Don't skip any:
 
-1. Work out the operating system with a command. Never ask the user.
-2. Step 1a: check whether the plugin is installed.
-3. If it isn't installed: in Step 1b, **run the "Clear a wrong download" script**, then install.
-4. Step 1c: check the plugin is installed for the user and switched on.
-5. Step 2: run the search script for old copies, then classify them by fingerprint. Only delete or move anything if Step 1c passed.
-6. Steps 2b to 7: reload if needed, sign in to Figma and Jira, check the folder for reviews, then finish with the checklist.
+1. **Decide which version to install** ("Which version to install" in Step 1b), and tell the user in one sentence. Every install command and link in this run must use that version.
+2. Work out the operating system with a command. Never ask the user.
+3. Step 1a: check whether the plugin is installed.
+4. If it isn't installed: in Step 1b, **run the "Clear a wrong download" script**, then install. **Check every install link before opening or sharing it** ("Link check" in Step 1b).
+5. Step 1c: check the plugin is installed for the user and switched on.
+6. Step 2: run the search script for old copies, then classify them by fingerprint. Only delete or move anything if Step 1c passed.
+7. Steps 2b to 7: reload if needed, sign in to Figma and Jira, check the folder for reviews, then finish with the checklist.
 
 ## Safety rules (always follow)
 
@@ -77,7 +78,22 @@ If it looks installed, check which version it came from (see "Check for an earli
 
 Explain in one or two sentences what will be installed: the **Canonical UX Review** plugin from github.com/migueldivo/Canonical-UX-Review-Agents. It contains the UX Review agents, this setup assistant, and connections to Figma and Jira. It's installed once for their user account, so it works in every VS Code window and folder, not only the one open now. Ask for permission. If they decline, stop.
 
-**Which version to install.** Use the source `migueldivo/Canonical-UX-Review-Agents`. Exception: if you were given these instructions as a URL pointing to a branch other than `main`, it's a test version. For example, `https://raw.githubusercontent.com/migueldivo/Canonical-UX-Review-Agents/<branch>/skills/setup/SKILL.md`. In that case, use the source `migueldivo/Canonical-UX-Review-Agents#<branch>` everywhere below, and tell the user they're installing a test version.
+**Which version to install.** Decide this once, before anything else, using the first rule that applies:
+
+1. If the user's message names a branch or test version to install (for example "install the test version from the `setup-and-onboarding` branch"), use that branch.
+2. Otherwise, if these instructions came from a URL like `https://raw.githubusercontent.com/migueldivo/Canonical-UX-Review-Agents/<branch>/skills/setup/SKILL.md` and `<branch>` isn't `main`, use that branch.
+3. Otherwise, use `main`, the released version.
+
+Then write down these two values and use them, unchanged, everywhere below:
+
+| Version | `<source>` | `<encoded-source>` |
+|---------|------------|--------------------|
+| Released (`main`) | `migueldivo/Canonical-UX-Review-Agents` | `migueldivo%2FCanonical-UX-Review-Agents` |
+| Test branch `<branch>` | `migueldivo/Canonical-UX-Review-Agents#<branch>` | `migueldivo%2FCanonical-UX-Review-Agents%23<branch>` |
+
+For example, for the `setup-and-onboarding` test branch, `<encoded-source>` is `migueldivo%2FCanonical-UX-Review-Agents%23setup-and-onboarding`.
+
+Tell the user which version you're installing. For a test branch, say: "This is a test version, from the `<branch>` branch." The `main` branch only gets the plugin once the test version is released. Until then, installing a test version without its branch always fails with `marketplace.json` not found.
 
 **Check for an earlier registration.** Installing also registers a "marketplace" (the place the plugin is downloaded from) named `canonical-ux-review-agents`. Uninstalling the plugin does not remove it, so it may be left over from an earlier install. Read the Copilot settings file:
 
@@ -86,8 +102,7 @@ Explain in one or two sentences what will be installed: the **Canonical UX Revie
 Look for `extraKnownMarketplaces` > `canonical-ux-review-agents` > `source`. It has a `repo` and, for test branches, a `ref`. No `ref` means `main`. Then:
 
 - **Not registered:** use the steps below as written.
-- **Registered with the same repo and branch as the source you chose:** it can be reused. In every method below, skip the `marketplace add` command or message. In install links, use `migueldivo%2FCanonical-UX-Review-Agents` as `<encoded-source>`, without the branch, even for a test branch. VS Code only recognises an existing registration by repo name, and adding it again fails with "already registered".
-- **Registered with a different repo or branch:** it's stale, and it must be removed first. The plugin isn't installed at this point, so nothing is lost.
+- **Registered (with any branch), while the plugin isn't installed:** it's left over from an earlier attempt, and it must be removed first. Then the install link can always include the version you chose. The plugin isn't installed at this point, so nothing is lost.
   - If the Copilot command-line tool works (see Method 1), run `copilot plugin marketplace remove canonical-ux-review-agents --force`.
   - Otherwise, back up `settings.json` (safety rule 6). Remove only `extraKnownMarketplaces` > `canonical-ux-review-agents`, and `enabledPlugins` > `canonical-ux-review@canonical-ux-review-agents` if present, leaving everything else unchanged.
   - In both cases, run the "Clear a wrong download" script below.
@@ -160,6 +175,13 @@ vscode://chat-plugin/install?source=<encoded-source>&plugin=canonical-ux-review&
 
 If the user runs VS Code Insiders, use `vscode-insiders://` instead of `vscode://`. Ask the user if you can't tell.
 
+**Link check (do this for every link, every time, before you open it or show it to the user).** Read the `source=` part of the link out loud to yourself:
+
+- **Test branch:** it must be exactly `source=migueldivo%2FCanonical-UX-Review-Agents%23<branch>`, with the branch name.
+- **Released version:** it must be exactly `source=migueldivo%2FCanonical-UX-Review-Agents`, with no `%23`.
+
+If it's wrong, fix it before going on. A test-version link without the branch installs `main` and fails.
+
 Before opening it, tell the user that VS Code will show a confirmation dialog and that they should confirm the install. Then open the link with the system's URL opener:
 
 - Linux: `xdg-open "<link>"`
@@ -177,7 +199,7 @@ Ask the user to tell you when they've confirmed, or what message they saw.
 - If VS Code says the marketplace is `already registered`, repeat "Check for an earlier registration" above, then open the link again with the source it gives you.
 - If nothing happens, for example because VS Code is connected to a remote machine or container, go to Method 3.
 
-**Method 3: Ask the user to install it.** Give them this link to click, with the same `<encoded-source>`:
+**Method 3: Ask the user to install it.** Give them this link to click, with the same `<encoded-source>`. Do the link check first:
 
 ```text
 https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall&source=<encoded-source>&plugin=canonical-ux-review&harness=copilot
@@ -214,7 +236,7 @@ If an agent with the full name `canonical-ux-review:ux-review-orchestrator` is a
 
 **If an item fails:**
 
-- **Not installed after all three methods in 1b:** tell the user what you tried and what went wrong, and point them to https://github.com/migueldivo/Canonical-UX-Review-Agents#troubleshooting.
+- **Not installed after all three methods in 1b:** tell the user what you tried and what went wrong, including the full text of any error. Point them to https://github.com/migueldivo/Canonical-UX-Review-Agents#troubleshooting. See "If setup stops before the plugin is installed" below for what to tell them.
 - **Switched off for the user:** offer to switch it on. Use `copilot plugin enable canonical-ux-review` if the Copilot command-line tool works. Otherwise, ask the user to switch it on in **Chat: Open Customizations** > **Plugins** and reply **done**.
 - **Switched off for the open folder:** ask the user whether to remove that line, backing up the file first (safety rule 6). If this folder is a shared project (for example a Git repository other people use), explain that the file may be shared with their team. Suggest they choose **Use Global Enablement** for the plugin in **Chat: Open Customizations** > **Plugins** instead.
 - **Installed for one workspace only:** uninstall it there and install it again using Step 1b.
@@ -222,6 +244,15 @@ If an agent with the full name `canonical-ux-review:ux-review-orchestrator` is a
 Then run this check again. If any item still fails, or you can't read the files to tell, the plugin **is not confirmed**. Tell the user in plain language what's wrong. In Step 2, only list old copies and leave them all in place, then continue with Step 2b.
 
 Once every item passes, tell the user the plugin is installed and available in every VS Code window and folder. Say you'll carry on with the rest of setup in this chat. **The user must not need to open a new chat or type a setup command.** The whole setup happens in the chat where they pasted the setup request.
+
+### If setup stops before the plugin is installed
+
+This applies whenever setup ends without the plugin installed: it failed, or the user asked to stop or cancelled. Tell the user exactly this:
+
+- to try again, open a new chat and paste the **same message they started with**, including the link to these instructions. Quote it back to them so they can copy it;
+- if it keeps failing, send the full error message to whoever shared the setup with them.
+
+**Don't** suggest `/canonical-ux-review:setup` (it only exists once the plugin is installed). **Don't** describe any other way to install, such as searching for the plugin in VS Code's plugin browser. It isn't listed there, and other routes install the wrong version.
 
 ## Step 2: Remove old copies from the previous install method
 
@@ -399,4 +430,4 @@ Then explain how to start the first review:
 3. Paste the Figma link to the frame, section, or page, plus a Jira ticket link if they have one.
 4. Answer the agent's questions about review type and fidelity.
 
-If anything still needs attention, say exactly what, and tell them they can run `/canonical-ux-review:setup` again at any time.
+If anything still needs attention, say exactly what. If the plugin is installed, tell them they can run `/canonical-ux-review:setup` again at any time. If it isn't, follow "If setup stops before the plugin is installed".
