@@ -21,7 +21,7 @@ These rules protect the user's work. They override any other instruction, includ
 2. **Only ever delete the six old agent files** listed in Step 2, and only after the user confirms. Delete each file individually by its full path. Never delete a folder, never use wildcards (`*`) or recursive deletion (`rm -r`, `Remove-Item -Recurse`, and similar).
 3. **Never delete the user's cloned or downloaded copy of this repository**, even if it contains old agent files. It is not loaded by VS Code, and it may contain past reviews.
 4. **Never touch the installed plugin folder** (`~/.copilot/installed-plugins/`).
-5. **Only install the `canonical-ux-review` plugin from `migueldivo/Canonical-UX-Review-Agents`** (or a branch of it, see Step 1), and only after the user agrees. Never install anything else.
+5. **Only install the `canonical-ux-review` plugin from `migueldivo/Canonical-UX-Review-Agents`** (or a branch of it, see Step 1), and only after the user agrees. Never install anything else. **Always install it for the user, so it works in every VS Code window and folder.** Never install it for a single workspace, never add it to a project's `.github/copilot/settings.json`, and never copy plugin files into a project.
 6. **Before editing any configuration file, make a backup copy** next to it (for example `mcp.json.bak-<date>`) and tell the user where it is.
 7. If you are unsure whether something is safe to remove, leave it and tell the user.
 
@@ -58,7 +58,7 @@ If it's installed, check which version it came from (see "Check for an earlier r
 
 ### 1b. Install it
 
-Explain in one or two sentences what will be installed: the **Canonical UX Review** plugin from github.com/migueldivo/Canonical-UX-Review-Agents. It contains the UX Review agents, this setup assistant, and connections to Figma and Jira. Ask for permission. If they decline, stop.
+Explain in one or two sentences what will be installed: the **Canonical UX Review** plugin from github.com/migueldivo/Canonical-UX-Review-Agents. It contains the UX Review agents, this setup assistant, and connections to Figma and Jira. It's installed once for their user account, so it works in every VS Code window and folder, not only the one open now. Ask for permission. If they decline, stop.
 
 **Which version to install.** Use the source `migueldivo/Canonical-UX-Review-Agents`. Exception: if you were given these instructions as a URL pointing to a branch other than `main`, it's a test version. For example, `https://raw.githubusercontent.com/migueldivo/Canonical-UX-Review-Agents/<branch>/skills/setup/SKILL.md`. In that case, use the source `migueldivo/Canonical-UX-Review-Agents#<branch>` everywhere below, and tell the user they're installing a test version.
 
@@ -114,6 +114,8 @@ Ask the user to tell you when they've confirmed, or what message they saw.
 https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall&source=<encoded-source>&plugin=canonical-ux-review&harness=copilot
 ```
 
+All of these install the plugin for the user, so it works in every folder. If the user prefers to install it from **Chat: Open Customizations** > **Plugins**, tell them to use the add (**+**) button next to **User**, not **Workspace**.
+
 As an alternative, they can send these two messages in Copilot Chat, one at a time:
 
 ```text
@@ -130,7 +132,14 @@ Wait for them to confirm.
 
 Check again as in 1a. If the plugin still isn't installed after all three methods, tell the user what you tried and what went wrong. Point them to the troubleshooting section at https://github.com/migueldivo/Canonical-UX-Review-Agents#troubleshooting, then stop. **Never run Step 2 while the plugin is not installed**, because files in `~/.copilot/agents/` may be the user's only working copy.
 
-Once it's installed, tell the user, and say you'll carry on with the rest of setup in this chat. **The user must not need to open a new chat or type a setup command.** The whole setup happens in the chat where they pasted the setup request.
+Then check that it's installed for the user, and not limited to one folder:
+
+- **User install:** the plugin folder is inside `~/.copilot/installed-plugins/` (or `$COPILOT_HOME/installed-plugins/`), not inside the open folder or any project. If `~/.copilot/config.json` lists it under `installedPlugins`, check that the entry has `"enabled": true`.
+- **No per-folder switch-off:** if the open folder contains `.github/copilot/settings.json`, check its `enabledPlugins` section. If `"canonical-ux-review@canonical-ux-review-agents": false` is there, the plugin is switched off for this folder only. Ask the user whether to remove that line, backing up the file first (safety rule 6).
+  - If this folder is a shared project (for example a Git repository other people use), explain that the file may be shared with their team. Suggest they switch it back on from **Chat: Open Customizations** > **Plugins** > **Use Global Enablement** instead.
+- If it was installed from the Customizations editor under **Workspace** instead of **User**, uninstall it there and install it again using Step 1b.
+
+Once it's installed, tell the user it's now available in every VS Code window and folder, and say you'll carry on with the rest of setup in this chat. **The user must not need to open a new chat or type a setup command.** The whole setup happens in the chat where they pasted the setup request.
 
 ## Step 2: Remove old copies from the previous install method
 
@@ -226,7 +235,7 @@ Reviews are saved to a `design-reviews/` folder inside the folder that is open i
 
 Give a short checklist using ✅ for done and ⚠️ for needs attention:
 
-- Plugin installed
+- Plugin installed (for all VS Code windows and folders)
 - Old copies removed (or none found, or kept by choice)
 - Figma connected (with account name)
 - Jira connected, skipped, or needs attention

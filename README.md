@@ -10,6 +10,8 @@ The system supports both low-fidelity wireframes and high-fidelity mockups. It i
 
 The agents ship as a **GitHub Copilot plugin** that bundles all six agents, a setup assistant, and the Figma and Atlassian (Jira) MCP servers. You need VS Code with GitHub Copilot, signed in to GitHub.
 
+You install it once for your user account, and it works in every VS Code window and folder. You don't need to set it up again for each project.
+
 > **Used the old version?** If you previously copied or cloned these agents into VS Code, setup removes those old agent copies after asking you. This is recommended because VS Code is deprecating the old install method. **Your previous reviews are not deleted or changed**, and neither is your cloned copy of the repository. See [Upgrading from the old version](#upgrading-from-the-old-version).
 
 Choose one route:
@@ -153,6 +155,8 @@ The [Quick start](#quick-start) covers most people. This section explains what e
 | Update | `/plugin marketplace update`, then `/plugin update canonical-ux-review` | `copilot plugin marketplace update`, then `copilot plugin update canonical-ux-review` |
 | Remove | `/plugin uninstall canonical-ux-review` | `copilot plugin uninstall canonical-ux-review` |
 
+All the methods above install the plugin for your user account, so it's available in every VS Code window and folder. If you install from **Chat: Open Customizations** > **Plugins** > **+** instead, choose **User**, not **Workspace**.
+
 You can also manage the plugin from **Chat: Open Customizations** > **Plugins**. VS Code automatically picks up plugins installed with the Copilot CLI. Manage the plugin from the same place you installed it, because `/plugin` commands and the Customizations editor keep separate plugin lists.
 
 ### Sign in to Figma and Jira
@@ -199,6 +203,7 @@ If you also configured Figma or Jira MCP servers yourself under other names, set
 |---------|-----|
 | `/plugin` is not recognised, or the install link does nothing | Make sure Chat uses the **Copilot** session target and that `chat.plugins.enabled` is on. Your organisation's Copilot policy may block plugins. In that case, use [Install without the plugin](#install-without-the-plugin). |
 | The install link says `Marketplace "canonical-ux-review-agents" already registered` | An earlier install left the plugin's marketplace registered, even if you uninstalled the plugin. Run the setup prompt from [Option A](#option-a-assisted-setup-recommended), which handles this. To fix it by hand, send `/plugin install canonical-ux-review@canonical-ux-review-agents` in Copilot Chat. |
+| **UX Review** works in one folder but not another | The plugin may be switched off for that folder. In **Chat: Open Customizations** > **Plugins**, open **canonical-ux-review**. If it shows a **This Workspace** badge, choose **Use Global Enablement**. If it was installed under **Workspace**, uninstall it and reinstall it using the [Quick start](#quick-start). |
 | `/canonical-ux-review:setup` does nothing or isn't listed | Open a new chat after installing. Check that Chat uses the **Copilot** session target. If it still doesn't appear, send `Run the canonical-ux-review setup skill` instead. |
 | **UX Review** is missing from the agent picker | Reload the window (**Developer: Reload Window**). Confirm the plugin is enabled in **Chat: Open Customizations** > **Plugins**. Remove old copies of the agents (see [Upgrading from the old version](#upgrading-from-the-old-version)). |
 | Figma or Jira calls fail | Authenticate the `figma` or `atlassian` server (see [Sign in to Figma and Jira](#sign-in-to-figma-and-jira)). Check that your account can open the file or ticket in the browser. |
