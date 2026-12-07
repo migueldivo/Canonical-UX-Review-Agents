@@ -200,7 +200,7 @@ End your turn and wait. When they reply, check again.
 
 - If `whoami` works now, confirm the account and move on.
 - If the tool is still missing after they signed in, check that the **figma** server and the `canonical-ux-review` plugin are enabled in **Chat: Open Customizations**. Their organisation may also need to allow the Figma MCP server.
-- Only if it's still missing after that: if you can start a new chat or session (for example with a `create_session` tool), start one in the same folder. Give it the title `UX Review setup` and the prompt `/canonical-ux-review:setup`, and give the user the link. Otherwise, as a last resort, ask them to open a new chat and send `/canonical-ux-review:setup`. Setup there skips the steps already done.
+- Only if it's still missing after that: if you can start a new VS Code chat session (for example with a built-in `create_session` tool; never use the Figma server's `create_session`, which is unrelated), start one in the same folder. Give it the title `UX Review setup` and the prompt `/canonical-ux-review:setup`, and give the user the link. Otherwise, as a last resort, ask them to open a new chat and send `/canonical-ux-review:setup`. Setup there skips the steps already done.
 
 ## Step 4: Sign in to Jira (optional)
 
